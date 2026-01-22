@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coombs Game Collection</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); min-height: 100vh; padding: 20px; transition: background 0.3s ease; }
+        body.dark-mode { background: linear-gradient(135deg, #4c1d95 0%, #5b21b6 100%); }
+        .container { max-width: 1400px; margin: 0 auto; background: rgba(255, 255, 255, 0.95); border-radius: 20px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); overflow: hidden; transition: background 0.3s ease; }
+        body.dark-mode .container { background: rgba(30, 30, 45, 0.95); }
+        .header { background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); color: white; padding: 30px; text-align: center; position: relative; overflow: hidden; }
+        body.dark-mode .header { background: linear-gradient(135deg, #5b21b6 0%, #7c3aed 100%); }
+        .header::before { content: '🎲'; position: absolute; font-size: 200px; opacity: 0.1; top: -50px; right: -30px; transform: rotate(-15deg); }
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; position: relative; z-index: 1; }
+        .header p { font-size: 1.1em; opacity: 0.9; position: relative; z-index: 1; }
+        .theme-toggle { position: absolute; top: 20px; right: 20px; background: rgba(255, 255, 255, 0.2); border: none; color: white; padding: 10px 15px; border-radius: 8px; cursor: pointer; font-size: 20px; transition: background 0.3s; z-index: 10; }
+        .theme-toggle:hover { background: rgba(255, 255, 255, 0.3); }
+        .controls { padding: 30px; background: #f8f9fa; border-bottom: 3px solid #e9ecef; transition: background 0.3s ease; }
+        body.dark-mode .controls { background: #1e1e2d; border-bottom: 3px solid #2a2a3e; }
+        .search-box { width: 100%; padding: 15px 20px; font-size: 16px; border: 2px solid #dee2e6; border-radius: 10px; margin-bottom: 20px; transition: border-color 0.3s, background 0.3s, color 0.3s; }
+        body.dark-mode .search-box { background: #2a2a3e; border-color: #3a3a4e; color: #fff; }
+        .search-box:focus { outline: none; border-color: #7c3aed; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .tab { padding: 10px 20px; background: white; border: 2px solid #dee2e6; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s; }
+        body.dark-mode .tab { background: #2a2a3e; border-color: #3a3a4e; color: #fff; }
+        .tab:hover { border-color: #7c3aed; }
+        .tab.active { background: #7c3aed; color: white; border-color: #7c3aed; }
+        .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 15px; }
+        .filter-group { display: flex; flex-direction: column; }
+        .filter-group label { font-weight: 600; margin-bottom: 5px; color: #495057; font-size: 14px; transition: color 0.3s; }
+        body.dark-mode .filter-group label { color: #b0b0c0; }
+        .filter-group select, .filter-group input { padding: 10px; border: 2px solid #dee2e6; border-radius: 8px; font-size: 14px; background: white; cursor: pointer; transition: background 0.3s, border-color 0.3s, color 0.3s; }
+        body.dark-mode .filter-group select, body.dark-mode .filter-group input { background: #2a2a3e; border-color: #3a3a4e; color: #fff; }
+        body.dark-mode .filter-group select option { background: #2a2a3e; color: #fff; }
+        .checkbox-group { display: flex; flex-wrap: wrap; gap: 10px; }
+        .checkbox-label { display: flex; align-items: center; gap: 5px; padding: 5px 10px; background: #f8f9fa; border-radius: 6px; cursor: pointer; transition: background 0.3s; }
+        body.dark-mode .checkbox-label { background: #2a2a3e; color: #fff; }
+        .checkbox-label:hover { background: #e9ecef; }
+        body.dark-mode .checkbox-label:hover { background: #3a3a4e; }
+        .checkbox-label input { cursor: pointer; }
+        .stats { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; font-size: 14px; color: #6c757d; flex-wrap: wrap; gap: 15px; }
+        body.dark-mode .stats { color: #b0b0c0; }
+        .stats-left { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+        .stats-right { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .stats-right select { padding: 8px 12px; border: 2px solid #dee2e6; border-radius: 6px; font-size: 14px; background: white; cursor: pointer; transition: background 0.3s, border-color 0.3s, color 0.3s; }
+        body.dark-mode .stats-right select { background: #2a2a3e; border-color: #3a3a4e; color: #fff; }
+        body.dark-mode .stats-right select option { background: #2a2a3e; color: #fff; }
+        body.dark-mode .stats-right button { background: #3a3a4e; color: #fff; }
+        body.dark-mode .stats-right button:hover { background: #4a4a5e; }
+        .view-toggle { display: flex; gap: 5px; }
+        .view-btn { padding: 8px 12px; background: white; border: 2px solid #dee2e6; border-radius: 6px; cursor: pointer; font-size: 18px; transition: all 0.3s; }
+        body.dark-mode .view-btn { background: #2a2a3e; border-color: #3a3a4e; }
+        .view-btn.active { background: #7c3aed; color: white; border-color: #7c3aed; }
+        .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; padding: 30px; transition: opacity 0.3s ease; }
+        .game-grid.list-view { grid-template-columns: 1fr; }
+        .game-card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); cursor: pointer; transition: transform 0.2s, box-shadow 0.2s, background 0.3s; position: relative; }
+        body.dark-mode .game-card { background: #2a2a3e; color: #fff; }
+        .game-card:hover { transform: translateY(-5px); box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); }
+        .game-card.list-view { display: flex; gap: 20px; align-items: start; }
+        .game-card-content { flex: 1; }
+        .game-title { font-size: 1.2em; font-weight: 700; color: #212529; margin-bottom: 12px; line-height: 1.3; }
+        body.dark-mode .game-title { color: #fff; }
+        .game-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+        .meta-badge { background: #e9ecef; padding: 4px 10px; border-radius: 15px; font-size: 12px; color: #495057; font-weight: 500; }
+        body.dark-mode .meta-badge { background: #3a3a4e; color: #b0b0c0; }
+        .meta-badge.players { background: #d0ebff; color: #1864ab; }
+        body.dark-mode .meta-badge.players { background: #1a5490; color: #90c8ff; }
+        .meta-badge.time { background: #fff4e6; color: #ea580c; }
+        body.dark-mode .meta-badge.time { background: #7c2d12; color: #fdba74; }
+        .meta-badge.weight { background: #fff7ed; color: #f97316; }
+        body.dark-mode .meta-badge.weight { background: #9a3412; color: #fb923c; }
+        .game-type { font-size: 13px; color: #7c3aed; font-weight: 600; margin-bottom: 8px; }
+        body.dark-mode .game-type { color: #a78bfa; }
+        .game-description { font-size: 13px; color: #6c757d; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        body.dark-mode .game-description { color: #b0b0c0; }
+        .game-card.list-view .game-description { -webkit-line-clamp: 2; }
+        .hover-preview { position: absolute; bottom: 100%; left: 0; right: 0; background: white; border-radius: 12px; padding: 15px; box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.15); opacity: 0; pointer-events: none; transform: translateY(10px); transition: opacity 0.3s, transform 0.3s; z-index: 100; max-width: 400px; }
+        body.dark-mode .hover-preview { background: #2a2a3e; border: 1px solid #3a3a4e; }
+        .game-card:hover .hover-preview { opacity: 1; transform: translateY(-10px); pointer-events: auto; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); z-index: 1000; padding: 20px; overflow-y: auto; }
+        .modal.active { display: flex; align-items: center; justify-content: center; }
+        .modal-content { background: white; border-radius: 15px; max-width: 800px; width: 100%; max-height: 90vh; overflow-y: auto; transition: background 0.3s; }
+        body.dark-mode .modal-content { background: #2a2a3e; }
+        .modal-header { position: sticky; top: 0; background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); color: white; padding: 25px 30px; border-radius: 15px 15px 0 0; z-index: 10; }
+        .modal-title { font-size: 2em; margin-bottom: 10px; }
+        .close-btn { position: absolute; top: 20px; right: 25px; font-size: 30px; color: white; cursor: pointer; background: none; border: none; width: 40px; height: 40px; border-radius: 50%; transition: background 0.2s; }
+        .close-btn:hover { background: rgba(255, 255, 255, 0.2); }
+        .modal-body { padding: 30px; }
+        body.dark-mode .modal-body { color: #fff; }
+        .game-image { width: 100%; max-height: 400px; object-fit: contain; border-radius: 10px; margin-bottom: 25px; background: #f8f9fa; }
+        body.dark-mode .game-image { background: #1e1e2d; }
+        .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .detail-item { background: #f8f9fa; padding: 15px; border-radius: 8px; text-align: center; }
+        body.dark-mode .detail-item { background: #1e1e2d; }
+        .detail-label { font-size: 12px; color: #6c757d; text-transform: uppercase; font-weight: 600; margin-bottom: 5px; }
+        body.dark-mode .detail-label { color: #b0b0c0; }
+        .detail-value { font-size: 18px; color: #212529; font-weight: 700; }
+        body.dark-mode .detail-value { color: #fff; }
+        .detail-section { margin-bottom: 25px; }
+        .detail-title { font-weight: 700; color: #495057; margin-bottom: 10px; font-size: 1.1em; }
+        body.dark-mode .detail-title { color: #b0b0c0; }
+        .description-full { line-height: 1.7; color: #495057; font-size: 15px; }
+        body.dark-mode .description-full { color: #b0b0c0; }
+        .similar-games { margin-top: 20px; }
+        .similar-game-card { background: #f8f9fa; padding: 12px; border-radius: 8px; margin-bottom: 10px; cursor: pointer; transition: background 0.2s; }
+        body.dark-mode .similar-game-card { background: #1e1e2d; }
+        .similar-game-card:hover { background: #e9ecef; }
+        body.dark-mode .similar-game-card:hover { background: #3a3a4e; }
+        .similar-game-title { font-weight: 600; color: #212529; margin-bottom: 5px; }
+        body.dark-mode .similar-game-title { color: #fff; }
+        .similar-game-meta { font-size: 12px; color: #6c757d; }
+        body.dark-mode .similar-game-meta { color: #b0b0c0; }
+        .link-btn { display: inline-block; background: #f97316; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; transition: background 0.2s; margin-top: 15px; }
+        .link-btn:hover { background: #ea580c; }
+        .no-results { text-align: center; padding: 60px 20px; color: #6c757d; font-size: 18px; }
+        body.dark-mode .no-results { color: #b0b0c0; }
+        .stats-dashboard { background: white; border-radius: 12px; padding: 25px; margin: 20px 30px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); transition: background 0.3s; }
+        body.dark-mode .stats-dashboard { background: #2a2a3e; }
+        body.dark-mode .stats-dashboard h2 { color: #fff; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 20px; }
+        .stat-card { background: #f8f9fa; padding: 20px; border-radius: 10px; text-align: center; transition: background 0.3s; }
+        body.dark-mode .stat-card { background: #1e1e2d; }
+        .stat-number { font-size: 2.5em; font-weight: 700; color: #7c3aed; margin-bottom: 5px; }
+        .stat-label { font-size: 14px; color: #6c757d; font-weight: 600; }
+        body.dark-mode .stat-label { color: #b0b0c0; }
+        .chart-container { margin-top: 20px; }
+        body.dark-mode .chart-container h3 { color: #fff; }
+        .chart-bar { background: #e9ecef; border-radius: 6px; margin-bottom: 10px; overflow: hidden; transition: background 0.3s; }
+        body.dark-mode .chart-bar { background: #1e1e2d; }
+        .chart-bar-fill { background: linear-gradient(90deg, #7c3aed, #f97316); padding: 10px; color: white; font-weight: 600; transition: width 0.5s ease; }
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.8em; }
+            .filters { grid-template-columns: 1fr; }
+            .stats { flex-direction: column; align-items: flex-start; }
+            .game-card.list-view { flex-direction: column; }
+            .hover-preview { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            <h1>🎲 Coombs Game Collection</h1>
+            <p>Explore our amazing collection of board games!</p>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('browse')">Browse Games</div>
+            <div class="tab" onclick="switchTab('stats')">Collection Stats</div>
+        </div>
+
+        <div id="browseTab">
+            <div class="controls">
+                <input type="text" class="search-box" id="searchBox" placeholder="Search games by name, type, or description...">
+                
+                <div class="filters" id="basicFilters">
+                    <div class="filter-group"><label>Players</label><select id="playerFilter"><option value="">All</option></select></div>
+                    <div class="filter-group"><label>Interaction</label><select id="interactionFilter"><option value="">All</option></select></div>
+                    <div class="filter-group"><label>Weight</label><select id="weightFilter"><option value="">All</option></select></div>
+                    <div class="filter-group"><label>Game Type</label><select id="typeFilter"><option value="">All</option></select></div>
+                    <div class="filter-group"><label>Max Time (min)</label><select id="timeFilter"><option value="">All</option><option value="30">Under 30</option><option value="60">Under 60</option><option value="90">Under 90</option><option value="120">Under 120</option></select></div>
+                </div>
+
+                <div style="margin-top: 15px;">
+                    <button onclick="toggleAdvancedFilters()" style="padding: 8px 16px; background: #f97316; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; transition: background 0.3s;">Advanced Filters</button>
+                </div>
+
+                <div id="advancedFilters" style="display: none; margin-top: 20px;">
+                    <div class="filters">
+                        <div class="filter-group">
+                            <label>Min Players</label>
+                            <input type="number" id="minPlayersFilter" min="1" max="20" placeholder="Min">
+                        </div>
+                        <div class="filter-group">
+                            <label>Max Players</label>
+                            <input type="number" id="maxPlayersFilter" min="1" max="100" placeholder="Max">
+                        </div>
+                        <div class="filter-group">
+                            <label>Min Time</label>
+                            <input type="number" id="minTimeFilter" min="0" placeholder="Minutes">
+                        </div>
+                        <div class="filter-group">
+                            <label>Max Time</label>
+                            <input type="number" id="maxTimeFilter" min="0" placeholder="Minutes">
+                        </div>
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <label style="font-weight: 600; margin-bottom: 10px; display: block;">Interaction Types (select multiple)</label>
+                        <div class="checkbox-group" id="interactionCheckboxes"></div>
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <label style="font-weight: 600; margin-bottom: 10px; display: block;">Game Types (select multiple)</label>
+                        <div class="checkbox-group" id="typeCheckboxes"></div>
+                    </div>
+                </div>
+
+                <div class="stats">
+                    <div class="stats-left">
+                        <div id="gameCount">Loading...</div>
+                        <div class="view-toggle">
+                            <button class="view-btn active" onclick="setView('grid')" title="Grid View">⊞</button>
+                            <button class="view-btn" onclick="setView('list')" title="List View">☰</button>
+                        </div>
+                    </div>
+                    <div class="stats-right">
+                        <label style="font-weight: 600;">Sort:</label>
+                        <select id="sortSelect" style="padding: 8px 12px; border: 2px solid #dee2e6; border-radius: 6px; font-size: 14px; background: white; cursor: pointer;">
+                            <option value="title-asc">Title (A-Z)</option>
+                            <option value="title-desc">Title (Z-A)</option>
+                            <option value="players-asc">Players (Low-High)</option>
+                            <option value="players-desc">Players (High-Low)</option>
+                            <option value="time-asc">Time (Short-Long)</option>
+                            <option value="time-desc">Time (Long-Short)</option>
+                            <option value="weight-asc">Weight (Easy-Hard)</option>
+                            <option value="weight-desc">Weight (Hard-Easy)</option>
+                        </select>
+                        <button onclick="clearFilters()" style="padding: 8px 16px; background: #dee2e6; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Clear</button>
+                    </div>
+                </div>
+            </div>
+            <div class="game-grid" id="gameGrid"></div>
+        </div>
+
+        <div id="statsTab" style="display: none;">
+            <div class="stats-dashboard">
+                <h2 style="margin-bottom: 20px;">📊 Collection Statistics</h2>
+                <div class="stats-grid" id="statsGrid"></div>
+                <div class="chart-container" id="chartContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="gameModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+                <h2 class="modal-title" id="modalTitle"></h2>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+    <script>
+        const csv = `7 Wonders,https://boardgamegeek.com/boardgame/68448/7-wonders,2,7,30,Competitive,3 - Intermediate,Drafting,Build your ancient civilization to be the best. Collect and pay for sets of cards to gain Victory Points. Select a card from current hand and pass it to the left for the next turn.
+7 Wonders Architects,https://boardgamegeek.com/boardgame/346703/7-wonders-architects,2,7,25,Competitive,2 - Next Step,Set Collection,On their turn players choose a faceup car available to them making sets of resources to build their wonder gathering war forces and collecting technologies. Most victory points at the end win.
+A Tale of Pirates,https://boardgamegeek.com/boardgame/278367/tale-pirates,2,4,30,Co-op,3 - Intermediate,Real Time,Work together as a group of priates using sand-timers for your actions. Scout ahead navigate the ship and shoot cannons on your way to group victory.
+Above and Below,https://boardgamegeek.com/boardgame/172818/above-and-below,2,4,100,Competitive,3 - Intermediate,Worker placement,Beautiful art and story. Build your small city using your workers to gain victory points. Explore the caves to expand underground
+Adventure Tactics: Domianne's Tower,https://boardgamegeek.com/boardgame/224440/adventure-tactics-domiannes-tower,1,5,70,Co-op,3 - Intermediate,Adventure,Characters battle together through fantasy battles using a deck of abilities. Upgrade heroes after a battle to new classes adding new special abilities and cards in your character's deck.
+Aftermath,https://boardgamegeek.com/boardgame/292938/aftermath,1,4,90,Co-op,3 - Intermediate,Adventure,Adventure together in a post-apocalyptic world as critters seeking to imrpove your survival community.
+Agricola,https://boardgamegeek.com/boardgame/31260/agricola,1,5,90,Competitive,4 - Advanced,Worker placement,Build your farm to be better and better by the time the harvest comes to gain victory points.
+AHOY,https://boardgamegeek.com/boardgame/337502/ahoy,2,4,60,Competitive,3 - Intermediate,Asymmetric,Use asymmetric powers and goals to rule the high seas in this pirate adventure.
+Anomia,https://boardgamegeek.com/boardgame/67877/anomia,3,6,25,Competitive,1 - Simple,Party (Rapid Response),Players take turns flipping over cards with a category on it. If the symbol on the card matches another player's card be the first to yell out an item matching your opponent's category.
+Apiary,https://boardgamegeek.com/boardgame/400314/apiary,1,5,75,Competitive,4 - Advanced,Worker placement,Build a space-bee civilization gathering and trading resources to create your hive-ship. Workers have a limited life-span before needing to hibernate. Most points wins.
+Apples to Apples,https://boardgamegeek.com/boardgame/74/apples-apples,4,12,30,Competitive,1 - Simple,Party (Creativity),An idea is presented by a judge others submit a card that relates to the topic. Judge picks a favorite.
+Aquicorn Cove,https://boardgamegeek.com/boardgame/290641/aquicorn-cove,2,4,45,Co-op,3 - Intermediate,Action Point,Players work together to help their village survive while improving the waters surrounding the village.
+Ark Nova,https://boardgamegeek.com/boardgame/342942/ark-nova,1,4,120,Competitive,4 - Advanced,Resource Management,Players build a zoo increasing their appeal and conservation efforts. Players select one action per turn which is more powerful the less it's used. Game end triggers when appeal and conservation tracks cross each other.
+Azul,https://boardgamegeek.com/boardgame/230802/azul,2,4,35,Competitive,2 - Next Step,Drafting,Players take turns taking a single type of colored tiles from various piles to make collections of 1-5 of the same color. When a set is complete it scores points. Most points when a single row is filled wins.
+Azul: Summer Pavilion,https://boardgamegeek.com/boardgame/287954/azul-summer-pavilion,2,4,40,Competitive,3 - Intermediate,Drafting,Players take turns drafting a single type of colored diamonds from various piles. After all drafting is done the diamonds are spent on collections with certain bonuses available. Most points at the end of 6 rounds wins.
+Bad Company,https://boardgamegeek.com/boardgame/321925/bad-company,1,6,30,Competitive,3 - Intermediate,Engine/Tableau Building,Players roll and group dice to activate gang members. Activated gang members help complete heists move the getaway vehicle or gain money used to upgrade gang members. Most points at the end wins.
+Balderdash,https://boardgamegeek.com/boardgame/163/balderdash,4,12,45,Competitive,1 - Simple,Party (Guessing),The round leader gives an absurd topic to define. Input your lie as an answer. Then try to guess the truth among everyone else's lies. Points if you get the truth or someone picks your lie.
+Bananagrams,https://boardgamegeek.com/boardgame/27225/bananagrams,1,8,15,Competitive,2 - Next Step,Word/Letter,Create your own scrabble crossword in this real time game. When someone runs out of tiles everyone adds another tile to their hand. First to run completely out of tiles wins.
+Bang! The Dice Game,https://boardgamegeek.com/boardgame/143741/bang-dice-game,3,8,15,Competitive,2 - Next Step,Social Deduction,Players secretely belong to one of 3 factions. Each player has special powers and rolls dice to attack others or raise their own health to help their faction.
+Barenpark,https://boardgamegeek.com/boardgame/219513/barenpark,2,4,40,Competitive,2 - Next Step,Tile Placement,Players take turns placing polyomino park pieces into their bear park. Covering certain icons allows the player to take more polyominoes. Most points placed at the end of the game wins.
+Bargain Quest,https://boardgamegeek.com/boardgame/221536/bargain-quest,2,6,45,Competitive,3 - Intermediate,Drafting,Rival shopkeepers attract adventurers to buy wares in their shops before heading off to the local dungeon. Shopkeepers earn points for dealing damage to the monsters within. Most points at the end wins.
+Battlestar Galactica,https://boardgamegeek.com/boardgame/37111/battlestar-galactica,3,6,180,Co-op,5 - Challenging,Adventure,Players work together to race through space avoiding the attacks of evil Cylons. Problem is - someone on the team is secretly working for the Cylons.
+Betrayal at House on the Hill,https://boardgamegeek.com/boardgame/10547/betrayal-house-hill,3,6,60,Co-op,3 - Intermediate,Dungeon Crawler,Players upgrade their equipment and fight through a haunted house. Eventually one player turns evil and the other players work to defeat him.
+Biblios,https://boardgamegeek.com/boardgame/34219/biblios,2,4,30,Competitive,2 - Next Step,Drafting,Each turn one person draws cards one at a time and decides to keep gift or sell the card. Other players draft the gifted cards. In a seecond phase players auction the sell cards. Most cards of a type gains points.
+Blokus,https://boardgamegeek.com/boardgame/2453/blokus,2,4,20,Competitive,1 - Simple,Tile Placement,Players place tetris-like blocks onto a board without touching the sides of another one of their pieces. Get them on before you're bocked in by your opponents.
+Blood on the Clocktower,https://boardgamegeek.com/boardgame/240980/blood-clocktower,5,20,75,Semi Co-op,4 - Advanced,Social Deduction,A Storyteller guides the gameplay as townspeople try to determine who is evil. Every player good and bad gets a unique role and power. Good team wins by eliminating the demon before they are all eliminated.
+Boggle,https://boardgamegeek.com/boardgame/1293/boggle,2,6,3,Competitive,1 - Simple,Word/Letter,25 letters are set in a 5x5 grid. Players take a minute to write out as many continuous words they can find. Most unique words a player has wins the game.
+Café Baras,https://boardgamegeek.com/boardgame/381979/cafe-baras,2,4,30,Competitive,2 - Next Step,Set collection,You're the Capybara owner of a cute café. Each round play a card from your hand to either gain money based on the offerings of your café or pay money to add it to your offerings. Fully satisfy 3 customer needs to trigger the end game and scoring based on offerings.
+Canvas,https://boardgamegeek.com/boardgame/290236/canvas,1,5,30,Competitive,2 - Next Step,Set Collection,Burgeoning artists take turns either paying for art on transparent cards or combining 3 cards into a painting. Depending on how the cards are layered the visible icons can be matched to scoring conditions for points.
+Captain Sonar,https://boardgamegeek.com/boardgame/171131/captain-sonar,2,8,45,Competitive,3 - Intermediate,Real Time,Two teams play cat and mouse in submarines as they try to sink each other. Players take on the roles of captain first mate radio operator and engineer all working in real time.
+Carcassonne,https://boardgamegeek.com/boardgame/822/carcassonne,2,8,40,Competitive,2 - Next Step,Tile Placement,Players take turns placing tiles containing roads castles and fields. Workers placed in these areas score points.
+Cards Against Humanity,https://boardgamegeek.com/boardgame/50381/cards-against-humanity,4,12,30,Competitive,1 - Simple,Party (Creativity),An idea is presented by a judge others submit an often NSFW card that relates to the topic. Judge picks a favorite. Dirty version of Apples to Apples.
+Cartographers,https://boardgamegeek.com/boardgame/263918/cartographers,1,100,40,Competitive,3 - Intermediate,Roll & Write,Fill a map with shapes of cities/trees/water/etc. flipped over with cards. Complete various goals with your map for points across each of the 4 rounds. Most points wins.
+Castles of Burgundy,https://boardgamegeek.com/boardgame/84876/castles-burgundy,2,4,60,Competitive,4 - Advanced,Resource Management,Players roll dice to gain pieces of a medieval city and place those pieces in their lands by taking turns. The combination of tiles gain players victory points.
+Castles of Burgundy: The Card Game,https://boardgamegeek.com/boardgame/191977/castles-burgundy-card-game,2,4,45,Competitive,3 - Intermediate,Resource Management,Players play cards to gain pieces of a medieval city and place those pieces into their estate. Faster setup and play with the Card Game version.
+Castles of Burgundy: The Dice Game,https://boardgamegeek.com/boardgame/232988/castles-burgundy-dice-game,1,5,25,Competitive,2 - Next Step,Roll & Write,Players select a pair of dice (number and action) to fill out their board attempting to fill out as manage regions as possible. Most points at the end of the game wins.
+Cat in the Box,https://boardgamegeek.com/boardgame/342349/cat-box,2,5,30,Competitive,3 - Intermediate,Trick Taking,Typical trick taking with a twist that the cards in hand do not have a suit until they are played and declared. Attempt to get as many tricks as possible without causing a paradox of having a card need to be suit that's already used.
+Catan,https://boardgamegeek.com/boardgame/13/catan,3,4,90,Competitive,3 - Intermediate,Resource Management,Players roll dice to gain basic resources and use these resources to build roads and cities across the map. First player to 10 points wins.
+Century: Spice Road,https://boardgamegeek.com/boardgame/209685/century-spice-road,2,5,40,Competitive,2 - Next Step,Engine/Tableau Building,Players gain and upgrade spices (cubes) to buy victory point cards. They may also acquire other upgrade cards or return all played cards to their hand. Most points wins.
+Challengers!,https://boardgamegeek.com/boardgame/359970/challengers,1,8,45,Competitive,2 - Next Step,Deck Building,Compete in a series of head-to-head matches against various opponents. Upgrade your deck's synergy to be able to win capture the flag competitions before your deck runs out or discarding too many types of cards.
+Champions of Midgard,https://boardgamegeek.com/boardgame/172287/champions-midgard,2,4,75,Competitive,3 - Intermediate,Worker Placement,Norse-themed worker placement game where you gather resources and send warriors to fight monsters.
+Chronicles of Avel,https://boardgamegeek.com/boardgame/325724/chronicles-avel,1,4,75,Co-op,3 - Intermediate,Adventure,Adventurers explore the world of Avel encountering monsters to fight using dice. Victories lead to upgrades in preparation for the arrival of the ultimate Beast and his servants.
+Chronicles of Crime,https://boardgamegeek.com/boardgame/239188/chronicles-crime,1,4,75,Co-op,2 - Next Step,Deduction,(App Assisted) Players investigate crimes by scanning QR codes related to clues. They can then interview suspects about specific clues before time runs too long.
+Chronicles of Light: Darkness Falls,https://boardgamegeek.com/boardgame/291680/chronicles-light-darkness-falls,1,4,50,Co-op,3 - Intermediate,Action Point,Work together as Disney heroines with special abilities to cleanse the world of encroaching darkness. Fulfill your personal quest to enable super abilities and render the main villain vulnerable.
+Clank! In! Space!,https://boardgamegeek.com/boardgame/233371/clank-space,2,4,60,Competitive,3 - Intermediate,Deck Building,Build a deck of cards to infiltrate an alien spacecraft to steal a treasure and make it out before lockdown. The noise you make on the way puts you at risk of taking damage.
+CLUE: Critical Role,https://boardgamegeek.com/boardgame/316171/clue-critical-role,2,6,75,Competitive,2 - Next Step,Deduction,Move around the board deducing a murderer weapon and place. In this version players each have a unique ability.
+Cockroach Poker Royal,https://boardgamegeek.com/boardgame/129736/cockroach-poker-royal,2,6,20,Competitive,2 - Next Step,Bluffing,Players give an animal card to another face-down declaring what it is. The receiving player either calls them a liar declares them telling the truth or secretly looks at the card passing it along to another player with their own declaration. Players avoid collecting a full set of animals.
+Codenames,https://boardgamegeek.com/boardgame/178900/codenames,4,12,15,Team,2 - Next Step,Party (Guessing),Two codemasters give clues to their teams of which of the 25 nouns on the table secretly belong to their team. First team to guess all their words wins. Normal Pictures and Harry Potter versions available.
+Coimbra,https://boardgamegeek.com/boardgame/245638/coimbra,2,4,75,Competitive,5 - Challenging,Drafting,Players draft dice of value and color to take actions to advance on several tracks. Most points wins.
+Concept,https://boardgamegeek.com/boardgame/147151/concept,2,16,5,Co-op,1 - Simple,Party (Guessing),Party Guessing Game. One player uses a board of basic cave man ideas to convey a more complex idea. The rest of the players guess the complex idea.
+Cosmic Factory,https://boardgamegeek.com/boardgame/391597/cosmic-factory,2,6,25,Competitive,2 - Next Step,Tile Placement,Draft 9 tiles and group them in 1 minute to gain the most amount of points. Challenge cards vary it across the 5 rounds. Most points from the lowest scoring group wins.
+Covert,https://boardgamegeek.com/boardgame/174168/covert,2,4,60,Competitive,3 - Intermediate,Worker Placement,Spies use dice to reserve actions for their turn. Each works individually to complete missions around Europe vying to get the most points.
+Crack the Case,https://boardgamegeek.com/boardgame/187895/crack-case,2,8,30,Co-op,1 - Simple,Party (Guessing),One person reads a mystery and all others ask question to solve the riddle answer.
+Creature Comforts,https://boardgamegeek.com/boardgame/320402/creature-comforts,1,5,45,Competitive,3 - Intermediate,Worker Placement,Gather resources in this world of cozy critters. Visit different locations using rolled dice values to trade resources and turn them in for scoring opportunities. Most points after a few rounds wins.
+Criss Cross,https://boardgamegeek.com/boardgame/323491/criss-cross,1,12,10,Competitive,1 - Simple,Roll & Write,Everyone uses the same two rolled dice to mark them as dominoes in a 5x5 grid. Points are scored for at least 2 consecutive symbols in a row or column. Maximize points by the time the last domino is placed to win.
+Crossfire,https://boardgamegeek.com/boardgame/270862/crossfire,5,10,8,Competitive,3 - Intermediate,Social Deduction,After looking at a card and passing it left groups of 3 cards are shuffled and redistributed to people around the circle. You now have 3 minutes to find the people on the other team.
+Crossing,https://boardgamegeek.com/boardgame/237938/crossing,3,6,15,Competitive,1 - Simple,Push Your Luck,Players simultaneously point to piles of gems. If they are the only one pointing they collect the gems. If multiple players point no one gets the gem. Beware as your own stones can be stolen until you take 2 turns to bank them.
+Crosstalk,https://boardgamegeek.com/boardgame/238922/crosstalk,4,12,30,Team,2 - Next Step,Party (Guessing),Clue givers give a secret clue to their team followed by public clues. When a clue giver gives a clue the opposing team gets to guess first so they should be obtuse clues.
+Cubitos,https://boardgamegeek.com/boardgame/298069/cubitos,2,4,45,Competitive,3 - Intermediate,Engine/Tableau Building,Players push their luck rolling dice to gain money for new dice and advance in a race. First player to move their piece across the finish line wins.
+Dark Moon,https://boardgamegeek.com/boardgame/111124/dark-moon,3,7,70,Co-op,4 - Advanced,Social Deduction,Like Battlestar Galactica with dice. Roll dice secretly to contribute to challenges. Some among you are traitors. Survive or sabotage to win.
+Dead Men Tell No Tales,https://boardgamegeek.com/boardgame/141423/dead-men-tell-no-tales,2,5,70,Co-op,3 - Intermediate,Action Point,Pirates work together to loot a burning pirate ship. Use action points to fight fires defeat enemies and get enough loot off the ship before you're overwhelmed.
+Dead of Winter,https://boardgamegeek.com/boardgame/150376/dead-winter-crossroads-game,2,5,120,Co-op,4 - Advanced,Adventure,Complete a scenario in a zombie apocalypse where you scavenge goods and fight zombies. Unique characters under your control perform actions based on dice rolls.
+Deception: Murder in Hong Kong,https://boardgamegeek.com/boardgame/156129/deception-murder-hong-kong,4,12,20,Co-op,2 - Next Step,Social Deduction,Crime analyst chooses several single clues from a group of clues. The other investigators decipher the clues to match a weapon and some evidence to the murder but the murderer is one of the investigators.
+Decrypto,https://boardgamegeek.com/boardgame/225694/decrypto,4,12,30,Team,2 - Next Step,Party (Guessing),Each team has 4 words they all can see. Rotating clue givers have to give 3 clues relating to their clues. If their team misses the connections twice that team loses. If the opposing team cracks the related words twice they win.
+Destinies,https://boardgamegeek.com/boardgame/285192/destinies,1,3,130,Competitive,3 - Intermediate,Adventure,Go on a medieval quest independently exploring a mysterious area. Race your fellow players to your end goal gathering tools and supplies to aid you on your way.
+Detective Club,https://boardgamegeek.com/boardgame/256788/detective-club,4,8,45,Competitive,2 - Next Step,Social Deduction,A secret clue is given out by the cluemaster to all but one other players. Then everyone plays oddly illustrated cards related to the clue as the odd man out tries to fit in. Players try to guess who didn't know the clue.
+Dice Forge,https://boardgamegeek.com/boardgame/194594/dice-forge,2,4,40,Competitive,3 - Intermediate,Resource Management,Roll dice to gain resources. Pay resources to replace your dice faces with better value faces. Use more resources to gain power and victory points. Most points at the end wins.
+Dice Throne,https://boardgamegeek.com/boardgame/216136/dice-throne,2,6,30,Competitive,2 - Next Step,PvP Battle,Roll custom character dice to attack other players with up to 2 rerolls. Use resources to play powers or upgrade your dice. Last player/team standing wins.
+Diced Veggies,https://boardgamegeek.com/boardgame/341765/diced-veggies,2,4,35,Competitive,2 - Next Step,Drafting,Draft dice and vegetables to create the perfect salad.
+Dinosaur Island,https://boardgamegeek.com/boardgame/221194/dinosaur-island,1,4,105,Competitive,4 - Advanced,Worker Placement,Players select rolled dice to build the dinosaur park of their dreams. Breed new dinosaurs build new attractions and keep your visitors excited (and safe)
+Dinosaur Tea Party,https://boardgamegeek.com/boardgame/241325/dinosaur-tea-party,3,5,25,Competitive,2 - Next Step,Deduction,Dinosaurs with various features (hats flowers glasses) are having tea. Each player is secretly one of these dinos. Players take turns asking another guest about their features or guessing which dino everyone is.
+Dixit,https://boardgamegeek.com/boardgame/39856/dixit,3,6,30,Competitive,1 - Simple,Party (Creativity),Everyone has beautiful dreamscape artwork on cards. One players selects a card and gives a vague word or phrase relating to it. Others submit a card that fits the theme. People vote to decipher the original card.
+Doctor Panic,https://boardgamegeek.com/boardgame/186780/doctor-panic,2,9,12,Team,2 - Next Step,Real Time,Groups perform 8 fun tasks in real time to save their patient while interruptions distract them.
+Dominion,https://boardgamegeek.com/boardgame/36218/dominion,2,4,30,Competitive,3 - Intermediate,Deck Building,Deck builder where you purchase cards with special abilities (more money more actions etc) to shuffle into your drawing deck. Whoever buys the most Victory Points wins.
+Dorfromantik: The Board Game,https://boardgamegeek.com/boardgame/370591/dorfromantik-board-game,1,6,75,Co-op,2 - Next Step,Tile Placement,Cooperatively build a scenic landscape while completing objectives.
+Downforce,https://boardgamegeek.com/boardgame/215311/downforce,2,6,30,Competitive,2 - Next Step,Racing,Players bid for ownership of cars and bet on which cars will win at various points of the race. Each player takes turns playing cards that move several cars along the track potentially blocking opponents.
+Dragonfire,https://boardgamegeek.com/boardgame/226992/dragonfire,2,6,75,Co-op,4 - Advanced,Deck Building,Adventurers fight monsters together and buy better cards for their decks in this D&D themed adventure.
+Drawn to Adventure,https://boardgamegeek.com/boardgame/304373/drawn-adventure,1,4,60,Competitive,3 - Intermediate,Drafting,Players draft rolled dice using them to move on a map complete adventures or trigger special powers. Whoever gains the most treasure across 3 maps wins.
+Dungeon Fighter,https://boardgamegeek.com/boardgame/102548/dungeon-fighter,1,6,50,Co-op,2 - Next Step,Dexterity,Players destroy monsters by flicking dice onto a target in silly ways. Deal enough damage on the target to defeat the monsters and win.
+Dungeon Mayhem,https://boardgamegeek.com/boardgame/260300/dungeon-mayhem,2,4,15,Competitive,2 - Next Step,PvP Battle,Quick battle game set in D&D universe. Different player decks have different strengths as you vie to knock each other out to win.
+Dungeon Scrawlers,https://boardgamegeek.com/boardgame/359415/dungeon-scrawlers-heroes-undermountain,2,4,15,Competitive,1 - Simple,Dexterity,Players race to trace a marker through a maze completing challenges on the way to the exit. Player powers make some challenges easier.
+Encore,https://boardgamegeek.com/boardgame/15069/encore,2,12,45,Competitive,1 - Simple,Party (Guessing),You're given a word (ex. Love). Teams go back and forth and have to sing 7 words from a song including that word. First team that can't in 30 seconds loses.
+Endless Winter: Paleoamericans,https://boardgamegeek.com/boardgame/305073/endless-winter-paleoamericans,1,4,90,Competitive,4 - Advanced,Worker Placement,Lead your tribe to success gathering useful villages to unlock a myriad of actions. Balance them all to accrue the most points
+Epic Resort,https://boardgamegeek.com/boardgame/141631/epic-resort,2,4,90,Competitive,3 - Intermediate,Engine/Tableau Building,Build a fantasy resort while defending it from monsters.
+Epic Spell Wars,https://boardgamegeek.com/boardgame/112686/epic-spell-wars-battle-wizards-duel-mt-skullzfyre,2,6,30,Competitive,2 - Next Step,PvP Battle,Wizard-players choose up to 3 cards to create a spell. Each card rolls certain dice to heal themselves or damage others (in many ways). Last wizard standing wins.
+Everdell,https://boardgamegeek.com/boardgame/199792/everdell,1,4,60,Competitive,3 - Intermediate,Worker Placement,Players take turns gathering resources and building building and critters in this charming woodland creatures game.
+Ex Libris,https://boardgamegeek.com/boardgame/201825/ex-libris,1,4,45,Competitive,3 - Intermediate,Worker Placement,Use your workers to acquire books. Gain as many books and shelf them alphabetically to get the most points to win.
+Explorers of Navoria,https://boardgamegeek.com/boardgame/401290/explorers-navoria,2,4,60,Competitive,3 - Intermediate,Drafting,Explore colorful new continents. Players pull tokens from a bag to collect cards which yield resources exploration or scoring. Score points for collected resources and exploration for each of the 3 rounds. Most points at the end wins.
+Fabled Fruit,https://boardgamegeek.com/boardgame/203427/fabled-fruit,2,5,25,Competitive,2 - Next Step,Worker Placement,Visit Jungle animals to gain fruits through various powers they grant. Give animals fruit combinations to get a fabled fruit. As animals are claimed new animals with new powers take their place.
+Fallout,https://boardgamegeek.com/boardgame/223738/fallout,1,4,150,Competitive,5 - Challenging,Action Point,Explore the post-apocalyptic landscape gaining experience upgrading weapons and completing quests.
+Farkle,https://boardgamegeek.com/boardgame/3181/farkle,2,8,30,Competitive,1 - Simple,Dice Rolling,Push your luck with 6 dice to get triples of a number or 1s or 5s. You can stop at any point but if you choose to reroll and don't get scoring dice you lose all points that round.
+Fast & the Furious: Highway Heist,https://boardgamegeek.com/boardgame/335594/fast-furious-highway-heist,2,4,60,Co-op,3 - Intermediate,Action Point,Work together to pull off daring highway heists.
+Fireball Island,https://boardgamegeek.com/boardgame/7/fireball-island,2,4,50,Competitive,2 - Next Step,Racing,Players play cards to race on a 3d board to grab treasure for points. But the island volcano may spew lava (marbles) which can roll into your piece and ruin your day. Escape with the most points.
+First Rat,https://boardgamegeek.com/boardgame/352466/first-rat,1,5,50,Competitive,3 - Intermediate,Set Collection,The rats long to build a spaceship to reach to legendary cheese-moon. Gather resources spending them on bonuses building components for rockets. First rats across many objectives get the most points.
+Fit to Print,https://boardgamegeek.com/boardgame/370826/fit-print,1,6,25,Competitive,2 - Next Step,Tile Placement,Collect articles ads and photos for your newspaper layout. Set the tiles in a layout to score as many points as possible within the set time limit.
+Five Crowns,https://boardgamegeek.com/boardgame/1911/five-crowns,2,7,30,Competitive,1 - Simple,Set Collection,Rummy style game (get sets >=3 of same number or run of a suit). First round 3 cards are dealt next one 4 all the way to 13 (Kings). Played with special 5 suit deck.
+Flamecraft,https://boardgamegeek.com/boardgame/336986/flamecraft,1,5,60,Competitive,3 - Intermediate,Worker placement,Player around shops in a town filled with artisinal helper-dragons. At each shop they either gather resources placing and activating dragons in the shop or they upgrade the shop spending resources gaining major bonuses and activating the bonus of all dragons at the shop. Most reputation points at the end wins.
+Flamme Rouge,https://boardgamegeek.com/boardgame/199478/flamme-rouge,2,4,40,Competitive,2 - Next Step,Racing,Bicycle race game where players control 2 bicyclists on a team racing to finish. Play cards with numbers to move forward that amount. If only behind next cyclist by 1 empty space you can move forward one. If at front of a pack you get an exhaustion card which makes it harder to go fast.
+Flatline,https://boardgamegeek.com/boardgame/276040/flatline,1,5,35,Co-op,3 - Intermediate,Real Time,Players work together to place dice matching lines on a patient in 1 minute rounds. Clear all the patients to win but the game is working against you.
+Flip Ships,https://boardgamegeek.com/boardgame/206733/flip-ships,1,4,35,Co-op,2 - Next Step,Dexterity,Flip ship discs off the launchpad to land on enemy cards that come closer to you at the end of each round (Much like Space Invaders). Destroy them all and take down the mothership to win.
+Flock Together,https://boardgamegeek.com/boardgame/367820/flock-together,1,5,75,Co-op,3 - Intermediate,Action Point,Pop culture-based chickens with unique powers work to defend their coop from invading predators. Collect food to level up and heal fight off invaders (before they level up) and defeat the final villain before the end of 3 seasons.
+Fluxx,https://boardgamegeek.com/boardgame/258/fluxx,2,6,15,Competitive,2 - Next Step,Set Collection,Game starts as draw 1 card play 1 card. Cards that are played change this (ex. now everyone draws 3 cards...). Play cards to match the goal (the goal also changes). Ever-changing fun.
+Forbidden Desert,https://boardgamegeek.com/boardgame/136063/forbidden-desert,2,5,30,Co-op,3 - Intermediate,Action Point,Your airship has crashed. Work together with your special abilities to find the pieces in all the shifting sand. Do it before the sun becomes too much for you.
+Forbidden Island,https://boardgamegeek.com/boardgame/65244/forbidden-island,2,4,30,Co-op,2 - Next Step,Action Point,Treasure Island is sinking. Work together with your special abilities to grab the treasure all while keeping the different sections of the island from sinking.
+Forbidden Sky,https://boardgamegeek.com/boardgame/245271/forbidden-sky,2,5,60,Co-op,4 - Advanced,Action Point,Power up the rocket to escape. Work together with your special abilities to complete circuits and pathways while avoiding lightning strikes.
+Forgotten Waters,https://boardgamegeek.com/boardgame/302723/forgotten-waters,3,7,180,Co-op,4 - Advanced,Worker Placement,You're pirates on a story-heavy adventure. Each round you choose an action and potentially test your skills on the way to achieving your goals.
+Fort,https://boardgamegeek.com/boardgame/296912/fort,2,4,30,Competitive,3 - Intermediate,Deck Building,Players (as backyard kids) recruit new friend cards to their deck gathering resources and matching symbols to build the best for possible. Most points from Fort and friend cards at the end wins.
+Freelancers,https://boardgamegeek.com/boardgame/326340/freelancers,3,7,135,Co-op,4 - Advanced,Worker Placement,You're freelance adventurers on a story-heavy adventure. Each round you choose an action and potentially test your skills on the way to achieving your goals.
+Fun Facts,https://boardgamegeek.com/boardgame/284507/fun-facts,4,8,30,Co-op,1 - Simple,Party (Guessing),Each player writes a secret numeric answer to a question (What time do you wake up in the morning?) and then try to arrange the facedown answers in numeric order.
+Fuse,https://boardgamegeek.com/boardgame/171273/fuse,1,5,10,Co-op,1 - Simple,Real Time,You're working together to diffuse bombs on your ship. Each player has 2 cards identifying what dice will diffuse their bomb. When dice are rolled in the center work together to barter the best dice for everyone.
+Game of Things,https://boardgamegeek.com/boardgame/10934/game-things,4,15,25,Competitive,1 - Simple,Party (Creativity),The judge pulls a card (ex. something in my pocket). Other players write a THING they think they think fits. Judge picks the best one.
+Genotype,https://boardgamegeek.com/boardgame/245844/genotype,1,5,70,Competitive,3 - Intermediate,Worker Placement,Just like Gregor Mendel you are studying genetics via pea pods. Affect the spread of dominant and recessive genes roll dice and collect the gentic variants you need to complete your pea experiments. Most points wins.
+Ghostbusters: The Card Game,https://boardgamegeek.com/boardgame/179884/ghostbusters-card-game,2,5,25,Competitive,2 - Next Step,Set Collection,Who ya gonna call? Play cards to change the order of ghosts and collect the next ghost in line. Collect sets of shapes and numbers for bonus points. Most points at the end wins.
+Gingerbread House,https://boardgamegeek.com/boardgame/326262/gingerbread-house,2,4,30,Competitive,3 - Intermediate,Tile Placement,Lay down candy tile pieces to gain resources used to capture and collect fairy tale creatures in your witch's hut. Most points at the end wins.
+Gizmos,https://boardgamegeek.com/boardgame/246192/gizmos,2,4,45,Competitive,3 - Intermediate,Engine/Tableau Building,Acquire energy balls and upgrade your machine on your turns. Fine tune your workflow to gain as many points as you can.
+Gnomopolis,https://boardgamegeek.com/boardgame/385938/gnomopolis,1,4,45,Competitive,3 - Intermediate,Worker Placement,Collect specialized gnomes to trade resources and build homes with unique worker actions. Be sure to have enough beds for your set of gnome workers or else lose points at the end.
+Green Team Wins,https://boardgamegeek.com/boardgame/290828/green-team-wins,4,20,15,Competitive,1 - Simple,Party (Guessing),Given an question everyone writes an answer. If you're with the majority (the green team) you get a point. If you were also in the majority last round you get 2 points. Most points wins.
+Guild of Merchant Explorers,https://boardgamegeek.com/boardgame/350933/guild-merchant-explorers,1,4,45,Competitive,3 - Intermediate,Roll & Write,Using a communal flipped card players place cubes across the terrain to explore a new world building outposts once fully explored. At the end of an era all cubes are removed but exploration can continue from established outposts. Discover various opportunities for scoring while exploring. Most points at the end of 4 eras wins.
+Guillotine,https://boardgamegeek.com/boardgame/116/guillotine,2,5,30,Competitive,2 - Next Step,Set Collection,Collect the nobles with the best points from the end of the row but first you get to play a card that changes the order of the row. Most points after 3 rounds wins.
+Hanabi,https://boardgamegeek.com/boardgame/98778/hanabi,2,5,25,Co-op,2 - Next Step,Deduction,Place cards in the center in colored piles 1-5. Problem is you can see everyone else's hand but not your own. You have limited clues you can give others before you have to start discarding cards.
+Harbour,https://boardgamegeek.com/boardgame/155969/harbour,1,4,60,Competitive,3 - Intermediate,Worker Placement,Players collect and sell resources in a fantasy cartoon town. Purchase buildings to build your engines. Most points once one player purchases their 4th building wins.
+Hardback,https://boardgamegeek.com/boardgame/223750/hardback,1,5,60,Competitive,3 - Intermediate,Deck Building,Play letters from your hand to form words. Use the price of those words to buy more letters to go into your deck. When the deck runs out reshuffle and repeat. Spell themed words for bonus points.
+Heat: Pedal to the Metal,https://boardgamegeek.com/boardgame/366013/heat-pedal-metal,1,6,45,Competitive,3 - Intermediate,Racing,Play speed cards from your hand to move your car in this Formula 1-style race. Pull off cool moves by adding Heat cards to your deck which can only be removed by slowing down. First across the finish line wins
+Herd Mentality,https://boardgamegeek.com/boardgame/294048/herd-mentality,4,20,20,Competitive,1 - Simple,Party (Guessing),Given a category (ex. name one of the 7 Dwarves) players secretly write an answer then reveal. The most popular answer awards points to all who chose it. If someone is the ONLY person to write a unique answer they receive the pink cow of shame. That person can no longer win unless someone else acquires the pink cow.
+Heroes of Land Air & Sea,https://boardgamegeek.com/boardgame/198830/heroes-land-air-sea,1,6,150,Competitive,4 - Advanced,4x,Explore Expand Exploit and Exterminate with your fantasy kingdom to become the best in the land.
+Hex Roller,https://boardgamegeek.com/boardgame/318123/hex-roller,1,8,15,Competitive,2 - Next Step,Roll & Write,Use numbers from groups of rolled dice to fill in your personal board. Connect existing numbers and fill regions to score points. Most points at the end of 7 rounds wins.
+Histrio,https://boardgamegeek.com/boardgame/351997/histrio,2,5,40,Competitive,3 - Intermediate,Worker Placement,Players simultaneously recruit anthropomorphic animal actors to put on a play for the king but the king's desire for comedy or tragedy changes during the game. Most coins at the end wins.
+Horrified: American Monsters,https://boardgamegeek.com/boardgame/282524/horrified-american-monsters,1,5,60,Co-op,3 - Intermediate,Action Point,Work together to save a town from a varying number of cryptids. Collect objects and protect civilians while neutralizing the monsters in unique ways while staying alive yourselves. Defeat them all to win.
+Hues and Cues,https://boardgamegeek.com/boardgame/302597/hues-and-cues,3,10,30,Competitive,1 - Simple,Party (Guessing),Guess the color specified by the clue-giver on a giant gradient map. First round by a single word second round by two words. Points awarded based on how close you choose to the correct color.
+ICECOOL,https://boardgamegeek.com/boardgame/177524/icecool,2,4,30,Competitive,1 - Simple,Dexterity,Players flick their penguin tokens through archways to collect points while avoiding another player trying to catch them.
+Illusion,https://boardgamegeek.com/boardgame/244995/illusion,2,5,15,Competitive,1 - Simple,Pattern Recognition,Players try to sort cards with geometric colors in ascending order or certain colors. Either place a new card or call out the previous cards for being out of order.
+Isle of Cats,https://boardgamegeek.com/boardgame/281259/isle-cats,1,4,75,Competitive,3 - Intermediate,Tile Placement,Players draft cards used to gain resources create scoring opportunities and rescue cats (tiles) onto their boats. Placing cats in like-colored groups and covering sections of your boat grant points at the end of 5 rounds.
+Jamaica,https://boardgamegeek.com/boardgame/28023/jamaica,2,6,45,Competitive,2 - Next Step,Racing,Race around the island of Jamaica as a pirate. Load your ship with provisions and select which available actions to take on a turn.
+Jenga,https://boardgamegeek.com/boardgame/2452/jenga,1,8,20,Competitive,1 - Simple,Dexterity,Players take turns removing bricks from a tower before placing the brick on top of the tower. If you make the tower fall you lose.
+Joking Hazard,https://boardgamegeek.com/boardgame/193621/joking-hazard,3,10,40,Competitive,1 - Simple,Party (Creativity),Two NSFW comic panel cards are played by the judge. All other players submit a potential 3rd panel to the judge. Judge picks their favorite to get a point.
+Just One,https://boardgamegeek.com/boardgame/254640/just-one,3,7,25,Co-op,1 - Simple,Party (Guessing),A guesser has a word unknown to them. Everyone else supplies a single-word clue with the catch being that if more than one person supplies a clue it will not be shown to the guesser.
+Kabuto Sumo,https://boardgamegeek.com/boardgame/228794/kabuto-sumo,2,4,15,Competitive,1 - Simple,Dexterity,Players take turn pushing discs onto a platform attempting to knock their opponent off collecting other discs that fall for future rounds.
+Keep Talking and Nobody Explodes,https://boardgamegeek.com/boardgame/214959/keep-talking-and-nobody-explodes,2,4,8,Co-op,3 - Intermediate,Online,One player describes a bomb with modules meant to confuse communication. 1+ others look at the diffusal manual to guide the player on the safe way to diffuse within 5 minutes.
+King of New York,https://boardgamegeek.com/boardgame/160499/king-new-york,2,6,40,Competitive,3 - Intermediate,PvP Battle,Become King of New York by being the last monster standing or the first to 20 points. Roll dice to destroy buildings or armies hurt other players heal yourself or gain energy to gain superpowers.
+King of Tokyo,https://boardgamegeek.com/boardgame/70323/king-tokyo,2,6,30,Competitive,2 - Next Step,PvP Battle,Become King of Tokyo by being the last monster standing or the first to 20 points. Roll dice to hurt others heal yourself or gain energy to gain powers. An expansion adds unique evolutions to your character.
+Kingdomino,https://boardgamegeek.com/boardgame/204583/kingdomino,2,4,20,Competitive,2 - Next Step,Tile Placement,Players draft and lay tiles in their kingdom and score points based on the number of contiguous lands multiplied by the number of crowns in a segment.
+Kitchen Rush,https://boardgamegeek.com/boardgame/223953/kitchen-rush,1,4,40,Co-op,4 - Advanced,Real Time,Place your sand timer pawns in the restaurant kitchen to fulfill orders. Wait for the sand to run out before selecting a new action. Survive 4 rounds of 4 minutes to gain the most points together.
+Kites,https://boardgamegeek.com/boardgame/291378/kites,2,6,10,Co-op,1 - Simple,Real Time,6 sand timers of varying lengths are flipped. In sequence each player plays a card in their hand matching some sand timers to flip them. Keep the sand continuously falling until all the cards are played. Lose if any sand timers run out.
+Knitwit,https://boardgamegeek.com/boardgame/291624/knitwit,2,8,15,Competitive,2 - Next Step,Word/Letter,A series of interlocking loops placed by players form Venn Diagrams of adjectives. Players have a limited time to provide a valid answer for as many intersections as possible.
+Kung Fu Panda: The Board Game,https://boardgamegeek.com/boardgame/349078/kung-fu-panda-board-game,2,4,20,Co-op,4 - Advanced,Real Time,Po and the Furious Five work together to defeat enemies and advance through tiles by rolling dice and resolving them in real-time. Numerous provided scenarios form a complete story and challenge.
+Ladies and Gentlemen,https://boardgamegeek.com/boardgame/124380/ladies-and-gentlemen,4,10,30,Team,3 - Intermediate,Set Collection,Teams of a Lady and Gentleman work together in a Victorian-era tongue in cheek game. Gentlemen spend their days earning money at the stock market and ladies compete to get the best items from the shops (paid for by the Gentlemen). The best dressed lady after 6 days is the winner.
+Leviathan Wilds,https://boardgamegeek.com/boardgame/341029/leviathan-wilds,1,4,65,Co-op,3 - Intermediate,Action Point,Work together to climb giant leviathans avoiding their attacks and removing the crystals that blight them. Your deck of cards represents your grip - use a lot of cards at the risk of falling faster.
+Linkee,https://boardgamegeek.com/boardgame/151066/linkee,2,10,15,Competitive,1 - Simple,Party (Guessing),The answers to 4 trivia questions have a link between them. Be the first to find the link to win the card.
+Living Forest,https://boardgamegeek.com/boardgame/328479/living-forest,1,4,40,Competitive,3 - Intermediate,Worker Placement,Nature spirits work together to protect the forest from fire.
+Long Shot: The Dice Game,https://boardgamegeek.com/boardgame/300267/long-shot-dice-game,1,8,25,Competitive,2 - Next Step,Push Your Luck,Roll dice to bet on and move horses in a race. Most money at the end wins.
+Loopin Louie,https://boardgamegeek.com/boardgame/327/loopin-louie,2,4,10,Competitive,1 - Simple,Dexterity,A crazy pilot is trying to knock your chickens off your coop. Hit him back in the air with a paddle to get him away from your chickens and onto others.
+Lord of the Rings: The Card Game,https://boardgamegeek.com/boardgame/77423/lord-rings-card-game,1,4,60,Co-op,4 - Advanced,Adventure,Journey with others into Middle Earth with several heroes. Use characters to make progress on your quest or to battle the evils or Mordor. Play more cards with abilities to increase your odds of making it.
+Lost Ruins of Arnak,https://boardgamegeek.com/boardgame/312484/lost-ruins-arnak,1,4,75,Competitive,4 - Advanced,Deck Building,A combination of deck-building and worker placement with exploration resource management and discover. Cards are used to place workers on limited action spaces. Overcome the challenges of exploration to gain the most points.
+Love Letter,https://boardgamegeek.com/boardgame/129622/love-letter,2,4,20,Competitive,2 - Next Step,Deduction,Get your letter to the princess by having the highest card at the end. Along the way players draw an additional card and choose which to discard and use the powers of to gain the upper hand.
+Lure,https://boardgamegeek.com/boardgame/294860/lure,2,5,20,Competitive,2 - Next Step,Bidding,Secretly bid the number of dice you wish to roll to catch revealed fish cards (requiring certain totals or certain die faces). Those rolling fewer dice get the first chance to catch the fish. Most points when the deck runs out wins.
+Mad City,https://boardgamegeek.com/boardgame/296504/mad-city,1,6,25,Competitive,2 - Next Step,Tile Placement,You have 1 minute to plan a city using 9 tiles in a 3x3 pattern. Gain points for putting together groups of residential commercial and industrial. Gain additional points if you declare to have the most of a single type.
+Magic Maze,https://boardgamegeek.com/boardgame/209778/magic-maze,1,8,15,Co-op,3 - Intermediate,Real Time,Race figures around a mall with each player only able to move figures in one direction. Challenge is no one can speak during the game except during breaks.
+Maki Master,https://boardgamegeek.com/boardgame/303378/maki-master,1,4,45,Competitive,2 - Next Step,Tile Placement,Select sushi to play into a grid to match patterns on your cards. Reveal a match to score a card. Use special abilities to adjust the grid to match your required patterns. Most points when the grid is filled wins.
+Maple Valley,https://boardgamegeek.com/boardgame/390416/maple-valley,1,5,60,Competitive,3 - Intermediate,Pickup and Deliver,Travel around the world of cute critters. Use friend cards to travel along certain types of paths. Collect resources from certain spaces and deliver to others to accumulate goods for parties in the valley. Most points after a few rounds wins
+Marrying Mr. Darcy,https://boardgamegeek.com/boardgame/122272/marrying-mr-darcy,2,6,45,Competitive,2 - Next Step,Set Collection,Draw and play cards on your Pride & Prejudice character to win the affections of the suitors. Marry the best and have the most character traits to win.
+Marvel United,https://boardgamegeek.com/boardgame/298047/marvel-united,1,4,40,Co-op,2 - Next Step,Action Point,Players take a Marvel hero and work together to defeat the Villain. Play cards relying on extra powers from the card before yours to rescue bystanders defeat henchmen clear locations and ultimate defeat the Villain.
+Meadow,https://boardgamegeek.com/boardgame/314491/meadow,1,4,75,Competitive,3 - Intermediate,Set Collection,Players collect nature cards using a unique drafting worker placement. Chain these cards together using pre-existing symbols in your meadow. Most points at the end of 6 rounds wins.
+Meeple Circus,https://boardgamegeek.com/boardgame/223040/meeple-circus,2,5,45,Competitive,2 - Next Step,Dexterity,Select sets of Meeples to stack in a short amount of time. Gain points for certain stacked patterns or meeple heights. Each of 3 rounds gets progressively more complex. Most points at the end wins.
+Mice and Mystics,https://boardgamegeek.com/boardgame/124708/mice-and-mystics,1,4,120,Co-op,4 - Advanced,Adventure,Fight through different scenarios to defeat rats spiders and centipedes and achieve your objective together. Roll dice to fight and search cards for upgrades.
+Mind Mgmt,https://boardgamegeek.com/boardgame/314040/mind-mgmt,1,5,60,1 vs All,3 - Intermediate,Hidden Movement,One player is a rogue agent trying to escape while others are agents trying to capture them.
+Mists Over Carcassonne,https://boardgamegeek.com/boardgame/258205/mists-over-carcassonne,1,5,35,Co-op,2 - Next Step,Tile Placement,Players take turns placing tiles with fields castles roads and more. Work together to score enough points before the ghosts in the mist become too many.
+Monarch,https://boardgamegeek.com/boardgame/262836/monarch,2,4,40,Competitive,2 - Next Step,Set Collection,You and your sisters are vying to take over the crown from your ailing mother the queen. Collect sets of cards to gain favor with the courts and gain crowns to ascend the throne
+Monikers,https://boardgamegeek.com/boardgame/156546/monikers,4,16,45,Team,1 - Simple,Party (Guessing),Teams alternate 30 second turns to get their team to guess a word. After all are guessed the next round proceeds with single word clues. 3rd round is charades only.
+MonsDRAWsity,https://boardgamegeek.com/boardgame/296778/monsdrawsity,3,8,20,Competitive,1 - Simple,Party (Creativity),A clue giver looks at an odd monster for 30 seconds then hides it. The clue giver the describes their memory of the monster to other players to draw. The monster is revealed and all played vote on who drew closest to the original monster.
+Munchkin,https://boardgamegeek.com/boardgame/1927/munchkin,2,6,60,Competitive,2 - Next Step,PvP Battle,Equip your hero with loot change into different races and classes defeat monsters. First to get to level 10 wins!
+Muse,https://boardgamegeek.com/boardgame/234396/muse,4,12,30,Team,1 - Simple,Party (Guessing),A muse (clue giver) must get their team to guess a specific dreamscape card chosen by the opposing team. The clue given must be from a category chose by the opposing team.
+My L'il Everdell,https://boardgamegeek.com/boardgame/326155/my-lil-everdell,1,4,45,Competitive,2 - Next Step,Worker Placement,Gather resources for your animal village collecting buildings and residents for benefits. Race to collect sets of cards for bigger bonuses. Most points after 4 rounds wins.
+My Little Scythe,https://boardgamegeek.com/boardgame/226320/my-little-scythe,1,6,50,Competitive,2 - Next Step,Worker Placement,Players move cute animal siblings around a board collection resources and fulfilling quests. Each turn is selected from a personalized upgradable action board. Most points wins.
+Mysterium,https://boardgamegeek.com/boardgame/181304/mysterium,2,7,45,Co-op,2 - Next Step,Deduction,A ghost guides investigators to clues about murders using dreamscape cards (like Dixit). Investigators guess the suspect location and weapons using these clues. Success comes if you find the ghost's killer.
+Mysterium Park,https://boardgamegeek.com/boardgame/301767/mysterium-park,2,6,40,Co-op,2 - Next Step,Deduction,Streamlined version of Mysterium. Once again a ghost gives dreamscape cards to lead investigators to select particular faceup cards.
+Mythic Mischief,https://boardgamegeek.com/boardgame/310730/mythic-mischief,1,4,75,Competitive,3 - Intermediate,Grid Movement,It's a monster school. Move your clique of monster students around a library according to their abilities. Collect your tomes to upgrade your team while blocking the other team.
+Near and Far,https://boardgamegeek.com/boardgame/195421/near-and-far,2,4,100,Competitive,4 - Advanced,Worker Placement,Beautiful art and story. Gather a party and explore the surrounding countryside by battling bandits adventuring in stories building trade routes and activating artifacts.
+Nemesis: Lockdown,https://boardgamegeek.com/boardgame/310100/nemesis-lockdown,1,5,135,Semi Co-op,5 - Challenging,Adventure,The movie Alien - but as a board game. Sneak around an area increasingly infested with alien invaders. Collect tools power systems fight aliens and find an escape while fulfilling your personal quest. Escape with your quest fulfilled to win.
+Night of the Ninja,https://boardgamegeek.com/boardgame/291430/night-ninja,3,11,25,Competitive,2 - Next Step,Social Deduction,Each fast-playing round players are secretly on one of two teams. Players each draft 2 cards which can allow looking at other player's team cards eliminating a player or a few other powers - but each are played in a particular order. Points awarded to the team who can keep their highest ranking member alive by the end.
+No Thanks,https://boardgamegeek.com/boardgame/12942/no-thanks,3,5,20,Competitive,1 - Simple,Set Collection,You don't want points. A numbered card is placed in the center you can use a chip to say pass on picking it up. If you pick up the card you get all the No Thanks tokens. Only the lowest # in a run you own is scored.
+Nunatak: Temple of Ice,https://boardgamegeek.com/boardgame/262124/nunatak-temple-ice,2,4,40,Competitive,3 - Intermediate,Set Collection,Select a faceup tile to add to the growing pyramid. Collect its type to score points in various ways and potentially more points for where it is placed in the pyramid. Most points when the pyramid is built wins.
+Once Upon a Castle,https://boardgamegeek.com/boardgame/278551/once-upon-castle,2,4,20,Competitive,2 - Next Step,Roll & Write,Players build their castle based on the roll of the dice. Match sections to the dice to build a magnificent kingdom.
+One Deck Dungeon,https://boardgamegeek.com/boardgame/179275/one-deck-dungeon,1,4,40,Co-op,2 - Next Step,Dice Rolling,Players control fantasy heroes with pools of dice. While dungeon delving players roll their dice together seeking to fulfill required numbers and colors of dice against traps and monsters. Defeat the boss at the end to win.
+Pandemic,https://boardgamegeek.com/boardgame/30549/pandemic,2,4,60,Co-op,3 - Intermediate,Action Point,Players with unique abilities try to stop the spread of disease around the world while also racing for a cure. The disease spreads each turn so plan together before it overwhelms you.
+Pandemic Iberia,https://boardgamegeek.com/boardgame/198928/pandemic-iberia,2,5,45,Co-op,4 - Advanced,Action Point,Players work together to cure disease in 1900s Iberia. Without the aid of planes movement is changed from base Pandemic to using ports and constructed railroads to move efficiently.
+Pandemic: Hot Zone,https://boardgamegeek.com/boardgame/300442/pandemic-hot-zone-north-america,2,4,30,Co-op,2 - Next Step,Action Point,Players with unique abilities try to stop the spread of a smaller amount of diseases in North America while racing for a cure. The disease spreads each turn so play together before it overwhelms you.
+Pandemic: Rapid Response,https://boardgamegeek.com/boardgame/270796/pandemic-rapid-response,2,4,20,Co-op,3 - Intermediate,Real Time,Players race a clock to roll their dice and match symbols to achieve actions. Deliver the supplies and deal with problems to win.
+Paperback,https://boardgamegeek.com/boardgame/141572/paperback,2,5,45,Competitive,2 - Next Step,Deck Building,Play letters from your hand to form words. Use the price of those words to buy more letters to go into your deck. When the deck runs out reshuffle and repeat.
+Pie Town,https://boardgamegeek.com/boardgame/235472/pie-town,2,4,75,Competitive,2 - Next Step,Worker Placement,Players gather ingredients to bake and sell pies for points. Select and bake your secret recipe for the most points but obscure your recipe so others don't learn it.
+Planet,https://boardgamegeek.com/boardgame/254061/planet,2,4,40,Competitive,2 - Next Step,Drafting,Players take turns picking hexagonal pieces with biomes on them to add to their 3d dodecahedron planet. By matching biomes they can attract certain creatures to their planet for points.
+Planted,https://boardgamegeek.com/boardgame/399904/planted,2,5,25,Competitive,2 - Next Step,Drafting,Players simultaneously draft resource cards to grow houseplants for points or tool cards to provide additional scoring. Drafted cards may also be used to purchase new plants. Whoever has the most points at the end of 4 rounds wins.
+Point City,https://boardgamegeek.com/boardgame/406341/point-city,1,4,25,Competitive,2 - Next Step,Engine/Tableau Building,Take 2 adjacent cards from a grid for either their resources and/or pay their cost to add them to your tableau for future discounts or scoring. Most points when the deck runs out wins.
+Point Galaxy,https://boardgamegeek.com/boardgame/442192/point-galaxy,1,5,25,Competitive,3 - Intermediate,Set Collection,Take 2 cards from the market and add them to your expanding galaxy in a matching sequence. Achieve certain goals to score bonus points.
+Point Salad,https://boardgamegeek.com/boardgame/274960/point-salad,2,6,25,Competitive,2 - Next Step,Set Collection,Gather veggies and scoring cards into your hands (ex. each set of 1 carrot 1 lettuce 1 tomato = 8 points). Collect the best combo of veggies for your scoring cards to win.
+Propolis,https://boardgamegeek.com/boardgame/394460/propolis,1,4,25,Competitive,3 - Intermediate,Worker Placement,Send your kingdom of bees out to collect resources in this light mix of resource management and area control. Build new building in your colony to score the most points.
+Pyramid Arcade,https://boardgamegeek.com/boardgame/187988/pyramid-arcade,1,10,40,Varies,Varies,Misc,A collection of games based around common components including looney pyramids - a set of 3 pyramids which can be nested.
+Quacks & Co.,https://boardgamegeek.com/boardgame/282848/quacks-co-quedlinburg-dash,2,4,25,Competitive,1 - Simple,Racing,Pull a token from a bag to race on your animal to the market. Different color tokens yield different benefits. After drawing 3 do nothing tokens you may cash in acquired gems for new tokens. First to the end wins.
+Quacks of Quedlinburg,https://boardgamegeek.com/boardgame/244521/quacks-quedlinburg,2,4,45,Competitive,3 - Intermediate,Engine/Tableau Building,Players pick potion ingredients blindly from a bag. Depending on the pulls you can gain points money for new ingredients or other boons. Pull too many bad ingredients before you stop and lose out. Most points at the end wins.
+Queen by Midnight,https://boardgamegeek.com/boardgame/336532/queen-midnight,3,6,75,Competitive,3 - Intermediate,Deck Building,Battle to become the next queen in this fairytale themed deck builder.
+Quiddler,https://boardgamegeek.com/boardgame/339/quiddler,1,8,30,Competitive,1 - Simple,Set Collection,See entry for Five Crowns. Played exactly the same except the cards are letters instead of numbers in suits and players make >=3 letter words.
+Qwirkle,https://boardgamegeek.com/boardgame/25669/qwirkle,2,4,45,Competitive,1 - Simple,Tile Placement,Place colored shape tiles into a grid with matching colors or shapes without repeats. Get points for how many tiles are in the lines you added to. Most points when the tiles run out wins.
+Raccoon Tycoon,https://boardgamegeek.com/boardgame/254386/raccoon-tycoon,2,5,75,Competitive,3 - Intermediate,Stock Market,Trade commodities build railroads and towns in this economic game.
+Race for the Galaxy,https://boardgamegeek.com/boardgame/28143/race-galaxy,2,4,45,Competitive,4 - Advanced,Resource Management,Players settle worlds and build technologies which give them power resources and markets. Only actions that are selected at the beginning of a round are taken. First to 10 points wins.
+Railroad Ink,https://boardgamegeek.com/boardgame/245654/railroad-ink-deep-blue-edition,1,6,25,Competitive,2 - Next Step,Roll & Write,All players use the same centrally rolled dice to create networks of highways and railroads. All connections and longest roads and rails score points. Most points win.
+Red Dragon Inn,https://boardgamegeek.com/boardgame/24310/red-dragon-inn,2,8,50,Competitive,2 - Next Step,PvP Battle,After the raid is done the dungeon party settles in at the inn. Play cards to gain money hit others and get others drunk. If your health dips below your alcohol level or you lose all your money you're out!
+Reef,https://boardgamegeek.com/boardgame/244228/reef,2,4,40,Competitive,2 - Next Step,Resource Management,Players either draft or play a reef card all of which are twofold; the top part allows the placement of colored reef pieces in stacks on the board and the bottom provides a scoring opportunity based on positioning of reef pieces. Balance between placement and scoring is the key to success.
+Res Arcana,https://boardgamegeek.com/boardgame/262712/res-arcana,2,4,45,Competitive,3 - Intermediate,Resource Management,In a game (typically 4-6 rounds) players gather magics artifact cards and claim areas of power. First one to 10+ Victory Points wins
+Rescuing Robin Hood,https://boardgamegeek.com/boardgame/290035/rescuing-robin-hood,1,5,75,Co-op,2 - Next Step,Deck Building,Work together to force your way through King John's soldier to rescue allies to add to your deck. Build up enough strategic power to take on the castle itself to rescue the legendary Robin Hood to help finish the fight.
+point-salad,2,6,25,Competitive,2 - Next Step,Set Collection,Gather veggies and scoring cards into your hands (ex. each set of 1 carrot 1 lettuce 1 tomato = 8 points). Collect the best combo of veggies for your scoring cards to win.
+Propolis,https://boardgamegeek.com/boardgame/394460/propolis,1,4,25,Competitive,3 - Intermediate,Worker Placement,Send your kingdom of bees out to collect resources in this light mix of resource management and area control. Build new building in your colony to score the most points.
+Pyramid Arcade,https://boardgamegeek.com/boardgame/187988/pyramid-arcade,1,10,40,Varies,Varies,Misc,A collection of games based around common components including looney pyramids - a set of 3 pyramids which can be nested.
+Quacks & Co.,https://boardgamegeek.com/boardgame/282848/quacks-co-quedlinburg-dash,2,4,25,Competitive,1 - Simple,Racing,Pull a token from a bag to race on your animal to the market. Different color tokens yield different benefits. After drawing 3 do nothing tokens you may cash in acquired gems for new tokens. First to the end wins.
+Quacks of Quedlinburg,https://boardgamegeek.com/boardgame/244521/quacks-quedlinburg,2,4,45,Competitive,3 - Intermediate,Engine/Tableau Building,Players pick potion ingredients blindly from a bag. Depending on the pulls you can gain points money for new ingredients or other boons. Pull too many bad ingredients before you stop and lose out. Most points at the end wins.
+Queen by Midnight,https://boardgamegeek.com/boardgame/336532/queen-midnight,3,6,75,Competitive,3 - Intermediate,Deck Building,Battle to become the next queen in this fairytale themed deck builder.
+Quiddler,https://boardgamegeek.com/boardgame/339/quiddler,1,8,30,Competitive,1 - Simple,Set Collection,See entry for Five Crowns. Played exactly the same except the cards are letters instead of numbers in suits and players make >=3 letter words.
+Qwirkle,https://boardgamegeek.com/boardgame/25669/qwirkle,2,4,45,Competitive,1 - Simple,Tile Placement,Place colored shape tiles into a grid with matching colors or shapes without repeats. Get points for how many tiles are in the lines you added to. Most points when the tiles run out wins.
+Raccoon Tycoon,https://boardgamegeek.com/boardgame/254386/raccoon-tycoon,2,5,75,Competitive,3 - Intermediate,Stock Market,Trade commodities build railroads and towns in this economic game.
+Race for the Galaxy,https://boardgamegeek.com/boardgame/28143/race-galaxy,2,4,45,Competitive,4 - Advanced,Resource Management,Players settle worlds and build technologies which give them power resources and markets. Only actions that are selected at the beginning of a round are taken. First to 10 points wins.
+Railroad Ink,https://boardgamegeek.com/boardgame/245654/railroad-ink-deep-blue-edition,1,6,25,Competitive,2 - Next Step,Roll & Write,All players use the same centrally rolled dice to create networks of highways and railroads. All connections and longest roads and rails score points. Most points win.
+Red Dragon Inn,https://boardgamegeek.com/boardgame/24310/red-dragon-inn,2,8,50,Competitive,2 - Next Step,PvP Battle,After the raid is done the dungeon party settles in at the inn. Play cards to gain money hit others and get others drunk. If your health dips below your alcohol level or you lose all your money you're out!
+Reef,https://boardgamegeek.com/boardgame/244228/reef,2,4,40,Competitive,2 - Next Step,Resource Management,Players either draft or play a reef card all of which are twofold; the top part allows the placement of colored reef pieces in stacks on the board and the bottom provides a scoring opportunity based on positioning of reef pieces. Balance between placement and scoring is the key to success.
+Res Arcana,https://boardgamegeek.com/boardgame/262712/res-arcana,2,4,45,Competitive,3 - Intermediate,Resource Management,In a game (typically 4-6 rounds) players gather magics artifact cards and claim areas of power. First one to 10+ Victory Points wins
+Rescuing Robin Hood,https://boardgamegeek.com/boardgame/290035/rescuing-robin-hood,1,5,75,Co-op,2 - Next Step,Deck Building,Work together to force your way through King John's soldier to rescue allies to add to your deck. Build up enough strategic power to take on the castle itself to rescue the legendary Robin Hood to help finish the fight.
+Rising 5,https://boardgamegeek.com/boardgame/179454/rising-5-runes-asteros,1,5,20,Co-op,3 - Intermediate,Deduction,Players work together to solve a mastermind-esque puzzle. Along the way the must defeat monsters and gain clues to the solution. Solve the puzzle to close the portal and save the universe.
+River Valley Glassworks,https://boardgamegeek.com/boardgame/372310/river-valley-glassworks,1,5,35,Competitive,2 - Next Step,Drafting,Return a glass piece of a certain shape to the river to collect more glass adjacent on the river. The glass collected from the river goes to scoring. Collect high amounts of different colors to score the most points.
+Roll for Adventure,https://boardgamegeek.com/boardgame/260683/roll-adventure,2,4,30,Co-op,3 - Intermediate,Dice Rolling,Roll dice to adventure through a fantasy land defeating monsters and completing quests.
+Roll For It,https://boardgamegeek.com/boardgame/129090/roll-it,2,4,30,Competitive,1 - Simple,Dice Rolling,3 cards requiring combinations of dice are in the center. Players take turns rolling 6 dice and setting matches next to the cards. Next turn they roll the remaining dice. Whoever completes the match first gets that card.
+Roll for the Galaxy,https://boardgamegeek.com/boardgame/132531/roll-galaxy,2,5,45,Competitive,3 - Intermediate,Resource Management,Roll dice to see what actions they can do on a turn. Use the dice-workers to discover new locations build technologies or planets produce goods on planets or ship goods. Most VPs wins.
+Roll Player,https://boardgamegeek.com/boardgame/169426/roll-player,1,4,75,Competitive,4 - Advanced,Drafting,Draft dice from a common pool to add to your player board. Match numbers and colors to gain additional powers to manipulate your board and score as many objectives as possible.
+Sagrada,https://boardgamegeek.com/boardgame/199561/sagrada,1,4,30,Competitive,3 - Intermediate,Drafting,Each player drafts dice rolled in the center to build stained glass windows. Each players window has a template for placement. Match your window to public and private objectives to gain more points.
+Scoville,https://boardgamegeek.com/boardgame/145659/scoville,2,6,75,Competitive,3 - Intermediate,Resource Management,Board Game. Players plant breed and collect new varieties of hot peppers to fulfill in orders and make in recipes for points.
+Sentinels of the Multiverse,https://boardgamegeek.com/boardgame/102652/sentinels-multiverse,2,5,45,Co-op,3 - Intermediate,Adventure,Superheroes team up to defeat the villain. Play cards and use powers together to damage minions the environment and the villain. Each character has special strengths and weaknesses.
+Set,https://boardgamegeek.com/boardgame/1243/set,1,12,15,Competitive,1 - Simple,Party (Rapid Response),Match sets of 3 cards where each individual element on the 3 cards is either all 3 same or all 3 different. Elements include color number shape and shading.
+Shadows Amsterdam,https://boardgamegeek.com/boardgame/284653/shadows-amsterdam,4,12,20,Team,2 - Next Step,Party (Guessing),2 teams are guided in a realtime race to target locations on a board by a teammate wordlessly handing them clues in picture form. First team to move to 3 target locations and get to the exit wins.
+Shakespeare,https://boardgamegeek.com/boardgame/180511/shakespeare,1,4,60,Competitive,4 - Advanced,Worker Placement,Sew costumes build sets rehearse acts and recruit new participants on your way to victory in 6 days but there's only so much you can do in that time.
+Sherlock Holmes Consulting Detective,https://boardgamegeek.com/boardgame/2511/sherlock-holmes-consulting-detective-thames-murders-other-cases,1,5,90,Co-op,3 - Intermediate,Deduction,Solve the murder as best as you can by travelling to new locations and gaining new clues. The more complete your story and the least false clues you followed gets more points.
+Silver & Gold,https://boardgamegeek.com/boardgame/270673/silver-gold,2,4,20,Competitive,2 - Next Step,Roll & Write,Players have individual map cards made of complex shapes. Simple shapes are revealed for all players which are used to cross of squares on their personal map cards. Finishing cards and covering certain spaces gains a player points for the end.
+Silverfrost,https://boardgamegeek.com/boardgame/383393/silverfrost,1,4,75,Competitive,4 - Advanced,Worker Placement,In this complex reimagining of Everdell you continue to send workers to build your critter town but expect more complex interactions than original Everdell.
+Slay the Spire: The Board Game,https://boardgamegeek.com/boardgame/350041/slay-spire-board-game,1,4,90,Co-op,4 - Advanced,Deck Building,Battle through a path of monsters slowly upgrading your deck of attacks blocks and other skills. Work together to defeat the boss at the end of 3 acts to ultimately win.
+Sleeping Gods,https://boardgamegeek.com/boardgame/255984/sleeping-gods,1,4,90,Co-op,5 - Challenging,Adventure,Adventure through an open world. Your goal is up to the journey and the monsters you battle along the way
+Small World,https://boardgamegeek.com/boardgame/40692/small-world,2,5,60,Competitive,3 - Intermediate,Area Control,Use fantasy race tokens with unique abilities to take over lands on the board fighting back other races. When you've exhausted one race make them inactive and choose a new race. Points for control of land at the end of your turn.
+Smash Up,https://boardgamegeek.com/boardgame/122522/smash,2,6,50,Competitive,3 - Intermediate,Area Control,Mix together 2 decks of geeky ideas (Zombie Princesses or Alien Ghosts). Play your minions or powers onto bases. When the number of minions exceeds the base's number points are awarded based on who has the most minions there.
+So Clover!,https://boardgamegeek.com/boardgame/325351/so-clover,2,6,30,Co-op,1 - Simple,Party (Guessing),Clue provider writes down a word linking 2 words together around a 4-leaf clover. After shuffling the provided cards other players try to recreate the original placement of the cards.
+Space Base,https://boardgamegeek.com/boardgame/242302/space-base,2,5,50,Competitive,3 - Intermediate,Engine/Tableau Building,Roll dice on your turn to gain resources to buy new ships. Purchased ships send the previous ship out to space which can gain you resources on other player's turns. First to 40 VPs wins.
+SpellBook,https://boardgamegeek.com/boardgame/374708/spellbook,1,4,45,Competitive,3 - Intermediate,Resource Management,Each player has a set of spells they can cast at varying levels to and cast to gain more powers. Most points when one player casts all their spells wins.
+Spirit Island,https://boardgamegeek.com/boardgame/162886/spirit-island,1,4,100,Co-op,5 - Challenging,Resource Management,Players take the role of spirits who are trying to repel invaders on their native island. Gain power and repel the invaders to win.
+Splendor,https://boardgamegeek.com/boardgame/148228/splendor,2,4,30,Competitive,2 - Next Step,Engine/Tableau Building,Select different colored gems from the table or use stored gems to purchase cards. Cards give you victory points and/or permanent gems you can use to purchase. Most VPs win.
+Spyfall,https://boardgamegeek.com/boardgame/166384/spyfall,3,8,15,Competitive,2 - Next Step,Social Deduction,Players are given a card with the same location and a different role except one person (the spy) knows nothing. Players interview each other to determine who is the spy and doesn't know where everyone else is.
+Star Realms,https://boardgamegeek.com/boardgame/147020/star-realms,2,4,25,Competitive,2 - Next Step,PvP Battle,Deck builder where you purchase ships and bases with abilities from the center. Players then play ships and bases to attack gain health give armor or get money to spend. Last player standing wins.
+Star Wars: Imperial Assault,https://boardgamegeek.com/boardgame/164153/star-wars-imperial-assault,2,5,90,Co-op,4 - Advanced,Adventure,Fight through scenarios in the Star Wars universe. Roll dice to move and attack to achieve your objectives together
+Star Wars: Outer Rim,https://boardgamegeek.com/boardgame/271896/star-wars-outer-rim,1,4,150,Competitive,4 - Advanced,Pickup and Deliver,Take the role of outlaws in Star Wars manning a ship to complete objectives in the Outer Rim. first to ten fame wins.
+Stardew Valley: The Board Game,https://boardgamegeek.com/boardgame/332290/stardew-valley-board-game,1,4,120,Co-op,4 - Advanced,Resource Management,Fulfill Grandpa's tasks and complete the community center by the end of 1 year. Players fish farm forage mine and make friends on their way to victory.
+Stella,https://boardgamegeek.com/boardgame/325123/stella,3,6,30,Competitive,1 - Simple,Creative,Players secretly decide which of the faceup dreamscape cards match with the current thematic word. During the next phase players reveal which cards they selected gaining points when matching with another player or being out for the rest of the round if no one agrees.
+Stuffed Fables,https://boardgamegeek.com/boardgame/233312/stuffed-fables,2,4,75,Co-op,3 - Intermediate,Adventure,Players work together as stuffed animals to protect their little girl from nightmares. Roll and use dice to complete objectives in this 7-chapter story based game.
+Summer Camp,https://boardgamegeek.com/boardgame/314040/summer-camp,2,4,40,Competitive,2 - Next Step,Deck Building,Build your deck to complete activities at summer camp.
+Sunflower Valley,https://boardgamegeek.com/boardgame/366013/sunflower-valley,2,5,55,Competitive,2 - Next Step,Drafting,Players draft centrally rolled dice to fill their colored map regions with houses sheep for the houses and railroads. Houses paired with sheep gain points houses without sheep lose points. Long railroads connecting houses score points as well as other color region based objectives.
+Sushi Go Party,https://boardgamegeek.com/boardgame/192291/sushi-go-party,2,8,20,Competitive,1 - Simple,Drafting,Pick a piece of sushi from your hand before passing the hand to the next player and repeat. Collect sets of sushi to earn points.
+Sushi Roll,https://boardgamegeek.com/boardgame/271869/sushi-roll,2,5,20,Competitive,2 - Next Step,Drafting,Roll the dice on the conveyor belt before you then pick one to keep before passing it to the next player. Repeat the roll & select until all dice are gone. Collect sets of dice for points.
+T.I.M.E Stories,https://boardgamegeek.com/boardgame/146508/time-stories,2,4,90,Co-op,4 - Advanced,Adventure,Players go through a scenario to solve a mystery but run out of time. They then time travel to the beginning and use the knowledge of last time to get further in the scenario before time runs out. Repeat.
+TAGS,https://boardgamegeek.com/boardgame/296491/tags,2,10,30,Team,1 - Simple,Party (Rapid Response),Teams have alternating 15 second turns to give an answer to a category/letter grid taking the corresponding point marble if a valid clue is given. Clearing an entire category gives bonus points.
+Tales of the Arabian Nights,https://boardgamegeek.com/boardgame/34119/tales-arabian-nights,2,6,120,Competitive,3 - Intermediate,Adventure,This storytelling games sees you travelling around the ancient world. On each turn you will encounter a challenge. Your story changes with your reaction and your abilities. More about the story than scoring in this game.
+Tea Witches,https://boardgamegeek.com/boardgame/391072/tea-witches,2,4,90,Competitive,4 - Advanced,Worker placement,Collect and brew tea for your witch clients. Gain upgrades and fulfill challenges to improve your score. Most points (mostly through happily served witches) at the end of 4 days wins.
+Telestrations,https://boardgamegeek.com/boardgame/46213/telestrations,3,12,10,Co-op,1 - Simple,Party (Creativity),Cross between Pictionary and Telephone. Players draw a simple concept. Next player describes in words. Next player draws again. And so on. Creations are shared at the end.
+Terrorscape,https://boardgamegeek.com/boardgame/371932/terrorscape,2,4,40,Competitive,3 - Intermediate,Hidden Movement,3 hidden survivors try to escape a lurking danger played by another player. Gear up to escape before the monster becomes too powerful.
+The Bloody Inn,https://boardgamegeek.com/boardgame/180593/bloody-inn,1,4,45,Competitive,3 - Intermediate,Resource Management,As owners of a murderous countryside inn in 1831 you manage your hand of cards spending your hand to kill guests at your inn and take care of their bodies all the while making improvements to your inn. Most money earned wins.
+The Captain is Dead,https://boardgamegeek.com/boardgame/159503/captain-dead,1,7,90,Co-op,3 - Intermediate,Action Point,Your spaceship is offline and the captain is dead. Race with your crewmates to get the warpcore online while fending off alien invaders and keeping other helpful systems online by using drawn cards.
+The Champion of the Wild,https://boardgamegeek.com/boardgame/307679/champion-wild,3,8,30,Competitive,1 - Simple,Creative,You are the coach of a team of animals. You select which animals from your teams will compete in a variety of competitions (ex. knocking down a shed). Convince your fellow players to vote your animal as the best.
+The Crew: The Quest for Planet Nine,https://boardgamegeek.com/boardgame/284083/crew-quest-planet-nine,2,5,20,Co-op,2 - Next Step,Trick Taking,Players work together to take tricks in increasingly complex orders to win.
+The Fox Experiment,https://boardgamegeek.com/boardgame/366830/fox-experiment,1,4,60,Competitive,4 - Advanced,Resource Management,Breed domestic characteristics into foxes. Roll dice of a father and mother to combine into the best pups. Breed specific traits for bonus points using bonuses to help you. Most point at the end of 4 rounds wins.
+The Haunted Mansion - Call of the Spirits,https://boardgamegeek.com/boardgame/318386/haunted-mansion-call-spirits-game,2,6,30,Competitive,2 - Next Step,Set Collection,Guest to the Haunted Mansion move around befriending ghosts (collecting them in sets for points) all while avoiding the hitchhiking ghosts. Most points after the final round wins.
+point-salad,2,6,25,Competitive,2 - Next Step,Set Collection,Gather veggies and scoring cards into your hands (ex. each set of 1 carrot 1 lettuce 1 tomato = 8 points). Collect the best combo of veggies for your scoring cards to win.
+Propolis,https://boardgamegeek.com/boardgame/394460/propolis,1,4,25,Competitive,3 - Intermediate,Worker Placement,Send your kingdom of bees out to collect resources in this light mix of resource management and area control. Build new building in your colony to score the most points.
+Pyramid Arcade,https://boardgamegeek.com/boardgame/187988/pyramid-arcade,1,10,40,Varies,Varies,Misc,A collection of games based around common components including looney pyramids - a set of 3 pyramids which can be nested.
+Quacks & Co.,https://boardgamegeek.com/boardgame/282848/quacks-co-quedlinburg-dash,2,4,25,Competitive,1 - Simple,Racing,Pull a token from a bag to race on your animal to the market. Different color tokens yield different benefits. After drawing 3 do nothing tokens you may cash in acquired gems for new tokens. First to the end wins.
+Quacks of Quedlinburg,https://boardgamegeek.com/boardgame/244521/quacks-quedlinburg,2,4,45,Competitive,3 - Intermediate,Engine/Tableau Building,Players pick potion ingredients blindly from a bag. Depending on the pulls you can gain points money for new ingredients or other boons. Pull too many bad ingredients before you stop and lose out. Most points at the end wins.
+Queen by Midnight,https://boardgamegeek.com/boardgame/336532/queen-midnight,3,6,75,Competitive,3 - Intermediate,Deck Building,Battle to become the next queen in this fairytale themed deck builder.
+Quiddler,https://boardgamegeek.com/boardgame/339/quiddler,1,8,30,Competitive,1 - Simple,Set Collection,See entry for Five Crowns. Played exactly the same except the cards are letters instead of numbers in suits and players make >=3 letter words.
+Qwirkle,https://boardgamegeek.com/boardgame/25669/qwirkle,2,4,45,Competitive,1 - Simple,Tile Placement,Place colored shape tiles into a grid with matching colors or shapes without repeats. Get points for how many tiles are in the lines you added to. Most points when the tiles run out wins.
+Raccoon Tycoon,https://boardgamegeek.com/boardgame/254386/raccoon-tycoon,2,5,75,Competitive,3 - Intermediate,Stock Market,Trade commodities build railroads and towns in this economic game.
+Race for the Galaxy,https://boardgamegeek.com/boardgame/28143/race-galaxy,2,4,45,Competitive,4 - Advanced,Resource Management,Players settle worlds and build technologies which give them power resources and markets. Only actions that are selected at the beginning of a round are taken. First to 10 points wins.
+Railroad Ink,https://boardgamegeek.com/boardgame/245654/railroad-ink-deep-blue-edition,1,6,25,Competitive,2 - Next Step,Roll & Write,All players use the same centrally rolled dice to create networks of highways and railroads. All connections and longest roads and rails score points. Most points win.
+Red Dragon Inn,https://boardgamegeek.com/boardgame/24310/red-dragon-inn,2,8,50,Competitive,2 - Next Step,PvP Battle,After the raid is done the dungeon party settles in at the inn. Play cards to gain money hit others and get others drunk. If your health dips below your alcohol level or you lose all your money you're out!
+Reef,https://boardgamegeek.com/boardgame/244228/reef,2,4,40,Competitive,2 - Next Step,Resource Management,Players either draft or play a reef card all of which are twofold; the top part allows the placement of colored reef pieces in stacks on the board and the bottom provides a scoring opportunity based on positioning of reef pieces. Balance between placement and scoring is the key to success.
+Res Arcana,https://boardgamegeek.com/boardgame/262712/res-arcana,2,4,45,Competitive,3 - Intermediate,Resource Management,In a game (typically 4-6 rounds) players gather magics artifact cards and claim areas of power. First one to 10+ Victory Points wins
+Rescuing Robin Hood,https://boardgamegeek.com/boardgame/290035/rescuing-robin-hood,1,5,75,Co-op,2 - Next Step,Deck Building,Work together to force your way through King John's soldier to rescue allies to add to your deck. Build up enough strategic power to take on the castle itself to rescue the legendary Robin Hood to help finish the fight.
+Rising 5,https://boardgamegeek.com/boardgame/179454/rising-5-runes-asteros,1,5,20,Co-op,3 - Intermediate,Deduction,Players work together to solve a mastermind-esque puzzle. Along the way the must defeat monsters and gain clues to the solution. Solve the puzzle to close the portal and save the universe.
+River Valley Glassworks,https://boardgamegeek.com/boardgame/372310/river-valley-glassworks,1,5,35,Competitive,2 - Next Step,Drafting,Return a glass piece of a certain shape to the river to collect more glass adjacent on the river. The glass collected from the river goes to scoring. Collect high amounts of different colors to score the most points.
+Roll for Adventure,https://boardgamegeek.com/boardgame/260683/roll-adventure,2,4,30,Co-op,3 - Intermediate,Dice Rolling,Roll dice to adventure through a fantasy land defeating monsters and completing quests.
+Roll For It,https://boardgamegeek.com/boardgame/129090/roll-it,2,4,30,Competitive,1 - Simple,Dice Rolling,3 cards requiring combinations of dice are in the center. Players take turns rolling 6 dice and setting matches next to the cards. Next turn they roll the remaining dice. Whoever completes the match first gets that card.
+Roll for the Galaxy,https://boardgamegeek.com/boardgame/132531/roll-galaxy,2,5,45,Competitive,3 - Intermediate,Resource Management,Roll dice to see what actions they can do on a turn. Use the dice-workers to discover new locations build technologies or planets produce goods on planets or ship goods. Most VPs wins.
+Roll Player,https://boardgamegeek.com/boardgame/169426/roll-player,1,4,75,Competitive,4 - Advanced,Drafting,Draft dice from a common pool to add to your player board. Match numbers and colors to gain additional powers to manipulate your board and score as many objectives as possible.
+Sagrada,https://boardgamegeek.com/boardgame/199561/sagrada,1,4,30,Competitive,3 - Intermediate,Drafting,Each player drafts dice rolled in the center to build stained glass windows. Each players window has a template for placement. Match your window to public and private objectives to gain more points.
+Scoville,https://boardgamegeek.com/boardgame/145659/scoville,2,6,75,Competitive,3 - Intermediate,Resource Management,Board Game. Players plant breed and collect new varieties of hot peppers to fulfill in orders and make in recipes for points.
+Sentinels of the Multiverse,https://boardgamegeek.com/boardgame/102652/sentinels-multiverse,2,5,45,Co-op,3 - Intermediate,Adventure,Superheroes team up to defeat the villain. Play cards and use powers together to damage minions the environment and the villain. Each character has special strengths and weaknesses.
+Set,https://boardgamegeek.com/boardgame/1243/set,1,12,15,Competitive,1 - Simple,Party (Rapid Response),Match sets of 3 cards where each individual element on the 3 cards is either all 3 same or all 3 different. Elements include color number shape and shading.
+Shadows Amsterdam,https://boardgamegeek.com/boardgame/284653/shadows-amsterdam,4,12,20,Team,2 - Next Step,Party (Guessing),2 teams are guided in a realtime race to target locations on a board by a teammate wordlessly handing them clues in picture form. First team to move to 3 target locations and get to the exit wins.
+Shakespeare,https://boardgamegeek.com/boardgame/180511/shakespeare,1,4,60,Competitive,4 - Advanced,Worker Placement,Sew costumes build sets rehearse acts and recruit new participants on your way to victory in 6 days but there's only so much you can do in that time.
+Sherlock Holmes Consulting Detective,https://boardgamegeek.com/boardgame/2511/sherlock-holmes-consulting-detective-thames-murders-other-cases,1,5,90,Co-op,3 - Intermediate,Deduction,Solve the murder as best as you can by travelling to new locations and gaining new clues. The more complete your story and the least false clues you followed gets more points.
+Silver & Gold,https://boardgamegeek.com/boardgame/270673/silver-gold,2,4,20,Competitive,2 - Next Step,Roll & Write,Players have individual map cards made of complex shapes. Simple shapes are revealed for all players which are used to cross of squares on their personal map cards. Finishing cards and covering certain spaces gains a player points for the end.
+Silverfrost,https://boardgamegeek.com/boardgame/383393/silverfrost,1,4,75,Competitive,4 - Advanced,Worker Placement,In this complex reimagining of Everdell you continue to send workers to build your critter town but expect more complex interactions than original Everdell.
+Slay the Spire: The Board Game,https://boardgamegeek.com/boardgame/350041/slay-spire-board-game,1,4,90,Co-op,4 - Advanced,Deck Building,Battle through a path of monsters slowly upgrading your deck of attacks blocks and other skills. Work together to defeat the boss at the end of 3 acts to ultimately win.
+Sleeping Gods,https://boardgamegeek.com/boardgame/255984/sleeping-gods,1,4,90,Co-op,5 - Challenging,Adventure,Adventure through an open world. Your goal is up to the journey and the monsters you battle along the way
+Small World,https://boardgamegeek.com/boardgame/40692/small-world,2,5,60,Competitive,3 - Intermediate,Area Control,Use fantasy race tokens with unique abilities to take over lands on the board fighting back other races. When you've exhausted one race make them inactive and choose a new race. Points for control of land at the end of your turn.
+Smash Up,https://boardgamegeek.com/boardgame/122522/smash,2,6,50,Competitive,3 - Intermediate,Area Control,Mix together 2 decks of geeky ideas (Zombie Princesses or Alien Ghosts). Play your minions or powers onto bases. When the number of minions exceeds the base's number points are awarded based on who has the most minions there.
+So Clover!,https://boardgamegeek.com/boardgame/325351/so-clover,2,6,30,Co-op,1 - Simple,Party (Guessing),Clue provider writes down a word linking 2 words together around a 4-leaf clover. After shuffling the provided cards other players try to recreate the original placement of the cards.
+Space Base,https://boardgamegeek.com/boardgame/242302/space-base,2,5,50,Competitive,3 - Intermediate,Engine/Tableau Building,Roll dice on your turn to gain resources to buy new ships. Purchased ships send the previous ship out to space which can gain you resources on other player's turns. First to 40 VPs wins.
+SpellBook,https://boardgamegeek.com/boardgame/374708/spellbook,1,4,45,Competitive,3 - Intermediate,Resource Management,Each player has a set of spells they can cast at varying levels to and cast to gain more powers. Most points when one player casts all their spells wins.
+Spirit Island,https://boardgamegeek.com/boardgame/162886/spirit-island,1,4,100,Co-op,5 - Challenging,Resource Management,Players take the role of spirits who are trying to repel invaders on their native island. Gain power and repel the invaders to win.
+Splendor,https://boardgamegeek.com/boardgame/148228/splendor,2,4,30,Competitive,2 - Next Step,Engine/Tableau Building,Select different colored gems from the table or use stored gems to purchase cards. Cards give you victory points and/or permanent gems you can use to purchase. Most VPs win.
+Spyfall,https://boardgamegeek.com/boardgame/166384/spyfall,3,8,15,Competitive,2 - Next Step,Social Deduction,Players are given a card with the same location and a different role except one person (the spy) knows nothing. Players interview each other to determine who is the spy and doesn't know where everyone else is.
+Star Realms,https://boardgamegeek.com/boardgame/147020/star-realms,2,4,25,Competitive,2 - Next Step,PvP Battle,Deck builder where you purchase ships and bases with abilities from the center. Players then play ships and bases to attack gain health give armor or get money to spend. Last player standing wins.
+Star Wars: Imperial Assault,https://boardgamegeek.com/boardgame/164153/star-wars-imperial-assault,2,5,90,Co-op,4 - Advanced,Adventure,Fight through scenarios in the Star Wars universe. Roll dice to move and attack to achieve your objectives together
+Star Wars: Outer Rim,https://boardgamegeek.com/boardgame/271896/star-wars-outer-rim,1,4,150,Competitive,4 - Advanced,Pickup and Deliver,Take the role of outlaws in Star Wars manning a ship to complete objectives in the Outer Rim. first to ten fame wins.
+Stardew Valley: The Board Game,https://boardgamegeek.com/boardgame/332290/stardew-valley-board-game,1,4,120,Co-op,4 - Advanced,Resource Management,Fulfill Grandpa's tasks and complete the community center by the end of 1 year. Players fish farm forage mine and make friends on their way to victory.
+Stella,https://boardgamegeek.com/boardgame/325123/stella,3,6,30,Competitive,1 - Simple,Creative,Players secretly decide which of the faceup dreamscape cards match with the current thematic word. During the next phase players reveal which cards they selected gaining points when matching with another player or being out for the rest of the round if no one agrees.
+Stuffed Fables,https://boardgamegeek.com/boardgame/233312/stuffed-fables,2,4,75,Co-op,3 - Intermediate,Adventure,Players work together as stuffed animals to protect their little girl from nightmares. Roll and use dice to complete objectives in this 7-chapter story based game.
+Summer Camp,https://boardgamegeek.com/boardgame/314040/summer-camp,2,4,40,Competitive,2 - Next Step,Deck Building,Build your deck to complete activities at summer camp.
+Sunflower Valley,https://boardgamegeek.com/boardgame/366013/sunflower-valley,2,5,55,Competitive,2 - Next Step,Drafting,Players draft centrally rolled dice to fill their colored map regions with houses sheep for the houses and railroads. Houses paired with sheep gain points houses without sheep lose points. Long railroads connecting houses score points as well as other color region based objectives.
+Sushi Go Party,https://boardgamegeek.com/boardgame/192291/sushi-go-party,2,8,20,Competitive,1 - Simple,Drafting,Pick a piece of sushi from your hand before passing the hand to the next player and repeat. Collect sets of sushi to earn points.
+Sushi Roll,https://boardgamegeek.com/boardgame/271869/sushi-roll,2,5,20,Competitive,2 - Next Step,Drafting,Roll the dice on the conveyor belt before you then pick one to keep before passing it to the next player. Repeat the roll & select until all dice are gone. Collect sets of dice for points.
+T.I.M.E Stories,https://boardgamegeek.com/boardgame/146508/time-stories,2,4,90,Co-op,4 - Advanced,Adventure,Players go through a scenario to solve a mystery but run out of time. They then time travel to the beginning and use the knowledge of last time to get further in the scenario before time runs out. Repeat.
+TAGS,https://boardgamegeek.com/boardgame/296491/tags,2,10,30,Team,1 - Simple,Party (Rapid Response),Teams have alternating 15 second turns to give an answer to a category/letter grid taking the corresponding point marble if a valid clue is given. Clearing an entire category gives bonus points.
+Tales of the Arabian Nights,https://boardgamegeek.com/boardgame/34119/tales-arabian-nights,2,6,120,Competitive,3 - Intermediate,Adventure,This storytelling games sees you travelling around the ancient world. On each turn you will encounter a challenge. Your story changes with your reaction and your abilities. More about the story than scoring in this game.
+Tea Witches,https://boardgamegeek.com/boardgame/391072/tea-witches,2,4,90,Competitive,4 - Advanced,Worker placement,Collect and brew tea for your witch clients. Gain upgrades and fulfill challenges to improve your score. Most points (mostly through happily served witches) at the end of 4 days wins.
+Telestrations,https://boardgamegeek.com/boardgame/46213/telestrations,3,12,10,Co-op,1 - Simple,Party (Creativity),Cross between Pictionary and Telephone. Players draw a simple concept. Next player describes in words. Next player draws again. And so on. Creations are shared at the end.
+Terrorscape,https://boardgamegeek.com/boardgame/371932/terrorscape,2,4,40,Competitive,3 - Intermediate,Hidden Movement,3 hidden survivors try to escape a lurking danger played by another player. Gear up to escape before the monster becomes too powerful.
+The Bloody Inn,https://boardgamegeek.com/boardgame/180593/bloody-inn,1,4,45,Competitive,3 - Intermediate,Resource Management,As owners of a murderous countryside inn in 1831 you manage your hand of cards spending your hand to kill guests at your inn and take care of their bodies all the while making improvements to your inn. Most money earned wins.
+The Captain is Dead,https://boardgamegeek.com/boardgame/159503/captain-dead,1,7,90,Co-op,3 - Intermediate,Action Point,Your spaceship is offline and the captain is dead. Race with your crewmates to get the warpcore online while fending off alien invaders and keeping other helpful systems online by using drawn cards.
+The Champion of the Wild,https://boardgamegeek.com/boardgame/307679/champion-wild,3,8,30,Competitive,1 - Simple,Creative,You are the coach of a team of animals. You select which animals from your teams will compete in a variety of competitions (ex. knocking down a shed). Convince your fellow players to vote your animal as the best.
+The Crew: The Quest for Planet Nine,https://boardgamegeek.com/boardgame/284083/crew-quest-planet-nine,2,5,20,Co-op,2 - Next Step,Trick Taking,Players work together to take tricks in increasingly complex orders to win.
+The Fox Experiment,https://boardgamegeek.com/boardgame/366830/fox-experiment,1,4,60,Competitive,4 - Advanced,Resource Management,Breed domestic characteristics into foxes. Roll dice of a father and mother to combine into the best pups. Breed specific traits for bonus points using bonuses to help you. Most point at the end of 4 rounds wins.
+The Haunted Mansion - Call of the Spirits,https://boardgamegeek.com/boardgame/318386/haunted-mansion-call-spirits-game,2,6,30,Competitive,2 - Next Step,Set Collection,Guest to the Haunted Mansion move around befriending ghosts (collecting them in sets for points) all while avoiding the hitchhiking ghosts. Most points after the final round wins.
+The Resistance: Avalon,https://boardgamegeek.com/boardgame/128882/resistance-avalon,5,10,30,Competitive,2 - Next Step,Social Deduction,As Knights of the Round Table you are sending each other on missions for King Arthur however some of your members are traitors. Discuss and vote in this social deduction/deception game.
+The Search for Lost Species,https://boardgamegeek.com/boardgame/299599/search-lost-species,1,4,70,Competitive,3 - Intermediate,Deduction,(App Assisted) Compete with opponents to determine the criteria on an island to identify where to find a new species. With more variable options of criteria each game is different.
+The Search for Planet X,https://boardgamegeek.com/boardgame/279537/search-planet-x,1,4,60,Competitive,3 - Intermediate,Deduction,(App Assisted) Compete with opponents to find what celestial object is in each section of the sky given various clues you learn. The person to find the empty space with Planet X in it gains the most points.
+Things in Rings,https://boardgamegeek.com/boardgame/310697/things-rings,2,6,20,Competitive,1 - Simple,Party (Guessing),One player knows certain conditions about 3 rings (ex. 4 letter words made of metal found in a school). Other players try to correctly deduce where cards from a hand should be placed with the knowing player correcting placement when wrong.
+This War of Mine,https://boardgamegeek.com/boardgame/188920/war-mine-board-game,1,3,80,Co-op,4 - Advanced,Adventure,Survive the ravages of war as a civilian in the midst of the struggle. Work with your companions to gain supplies to last for another round and try to improve your life.
+Thunder Road: Vendetta,https://boardgamegeek.com/boardgame/353470/thunder-road-vendetta,2,4,60,Competitive,2 - Next Step,Racing,Race your 3 cars through a desert canyon. Crash into other cars shoot others and avoid hazards. First to the end after 1 player is eliminated wins.
+Ticket to Ride,https://boardgamegeek.com/boardgame/9209/ticket-ride,2,5,45,Competitive,2 - Next Step,Resource Management,Pick colored train cards into your hand or play them to place train routes between cities. Creating train routes between cities on your secret routes give you bonus points. Europe and New York versions available
+Ticket to Ride: New York,https://boardgamegeek.com/boardgame/249964/ticket-ride-new-york,2,4,15,Competitive,2 - Next Step,Resource Management,Gather cards and collect routes in this simplified & quick playing version of Ticket to Ride
+Time's Up!,https://boardgamegeek.com/boardgame/1353/times,4,18,60,Team,1 - Simple,Party (Guessing),2 teams take 30 second turns to get their team to guess a word. After all are guessed the next round proceeds with single word clues. 3rd round is charades only.
+Timeline,https://boardgamegeek.com/boardgame/85256/timeline-inventions,2,8,20,Competitive,1 - Simple,Knowledge,Players place cards of events in history (ex. invention of telephone) onto the existing timeline of dates and events. If they put the date in the correct gap it is correct. First to place 4 correctly wins.
+Tiny Towns,https://boardgamegeek.com/boardgame/265736/tiny-towns,1,6,55,Competitive,3 - Intermediate,Roll & Write,Players place resources (selected by flip of card or occasionally player's choice) into a grid forming patterns which develop buildings (most buildings have several variations available for replayability). Best-scoring town according to building needs & points awarded wins.
+Trapwords,https://boardgamegeek.com/boardgame/257527/trapwords,4,12,40,Team,2 - Next Step,Party (Guessing),Teams take turns guessing a single word described by the cluegiver. As a twist some words are trapped (like a taboo word) but those words are created by the other team and are kept secret from the cluegiver. So most clues are given in very roundabout and obtuse ways.
+Tribond,https://boardgamegeek.com/boardgame/4804/tribond,2,10,15,Competitive,1 - Simple,Party (Guessing),Three concepts on a card have something - name it to get points. Ex. a tree an elephant luggage. Answer: A TRUNK!
+Tsuro,https://boardgamegeek.com/boardgame/16992/tsuro,2,8,15,Competitive,1 - Simple,Tile Placement,Players lay tiles in front of their dragon. This creates a criss-crossed path they must follow to the end. Keep your dragon on the board and force other dragons off the sides of the map.
+Uk'otoa,https://boardgamegeek.com/boardgame/312091/ukotoa,3,5,40,Competitive,2 - Next Step,PvP Battle,Players use cards to control a sea monster destroying a ship. Crewmen of different factions are removed as the ship is destroyed. Keep the crewmen of your factions alive longest to win.
+Untold: Adventures Await,https://boardgamegeek.com/boardgame/286187/untold-adventures-await,1,4,60,Co-op,3 - Intermediate,Storytelling,Players use Rory's Story Cubes to craft an ongoing story with guided plot points. The cubes give inspiration for the elements of the story.
+Upside Drawn,https://boardgamegeek.com/boardgame/289576/upside-drawn,4,12,20,Team,2 - Next Step,Party (Guessing),Teams of 2 take turns moving the canvas under an unmoving pen to draw a clue to their partner. Fastest correct guess wins points for their team.
+Vagrantsong,https://boardgamegeek.com/boardgame/320782/vagrantsong,2,4,80,Co-op,4 - Advanced,Adventure,Vagrants on a ghost train team up to restore the humanity of ghosts. Each ghost has unique interactions and creative use of player abilities is needed.
+Villainous,https://boardgamegeek.com/boardgame/256382/villainous,2,6,50,Competitive,3 - Intermediate,Worker Placement,Each player takes the role of Disney Villain attempting to fulfill their own goal. Each turn they move their pawn to a location and perform the actions listed (gain resources play a card hinder another player etc.). First villain to achieve their goal wins.
+Viticulture,https://boardgamegeek.com/boardgame/183394/viticulture-essential-edition,1,6,60,Competitive,4 - Advanced,Worker Placement,Players select actions to plant and grow grapes in their vineyard use the effects of visitors and fulfill wine orders. First to 25 points wins.
+Viticulture World,https://boardgamegeek.com/boardgame/372537/viticulture-world,1,6,90,Co-op,4 - Advanced,Worker Placement,Co-op variant of Viticulture where everyone needs to achieve a certain amount of points individually and as a group with the assistance of upgradable worker placement locations
+Wavelength,https://boardgamegeek.com/boardgame/262543/wavelength,2,12,40,Team,1 - Simple,Party (Guessing),Clue giver picks an odd scale to give a clue on (such as on a scale from inedible to edible) then discovers where they need need to guess (like 70% of the way to edible). Other players then guess based on their clue (ex. a burrito in a lettuce wrap)
+Way of the Panda,https://boardgamegeek.com/boardgame/293943/way-panda,2,4,75,Competitive,4 - Advanced,Real Time,Players select and pay for actions for their 3 pandas around the board. They move around gain more powers grow towns and fulfill quests for points. The game ends after one of several conditions are met and the most points wins.
+Welcome To,https://boardgamegeek.com/boardgame/233867/welcome,1,100,25,Competitive,3 - Intermediate,Roll & Write,Players get a choice of flipped card to add/build homes to their suburban streets. Paired with the numbers are options to add parks change the value of the written numbers or values of set ability to add a fence to determine a group and other powers. Most points from base actions and variable goals wins.
+Welcome To Las Vegas,https://boardgamegeek.com/boardgame/314072/welcome-las-vegas,1,100,35,Competitive,4 - Advanced,Roll & Write,Players get a choice of flipped cards to add casinos to their strip. Each row and columns have additional scoring opportunities. Paired with a # is a power to change their board. More complex than its prequel Welcome To.
+Welcome to the Moon,https://boardgamegeek.com/boardgame/339789/welcome-moon,1,6,30,Competitive,3 - Intermediate,Roll & Write,Players use pairs of communal flipped cards to play a variety of changing boards each game. Start by building a ship and end by waging galactic war.
+What Next,https://boardgamegeek.com/boardgame/294114/what-next,1,4,45,Co-op,1 - Simple,Dexterity,Play through a narrative story with various dexterity minigames determining the success or failure of certain choices.
+When I Dream,https://boardgamegeek.com/boardgame/198454/when-i-dream,4,10,30,Team,3 - Intermediate,Social Deduction,One player is the dream-guesser and closes their eyes. Everyone else is a dream sprite whether good or naughty. Sprites work together to give one-word clues to the dreamer to guess the mystery word(s) with naughty sprites giving false clues. Correct guesses give points to the dreamer & good sprites incorrect guesses go to the naughty sprites. Repeat over several rounds.
+Where in the World is Carmen Sandiego,https://boardgamegeek.com/boardgame/234593/where-world-carmen-sandiego,2,4,30,Co-op,1 - Simple,Set Collection,Players roll a die to gain information on criminals locations and things stolen in front of themselves or other players. When they've matched a location and thing they may make an arrest. Catch Carmen Sandiego to win.
+Whitehall Mystery,https://boardgamegeek.com/boardgame/234683/whitehall-mystery,2,4,60,1 vs All,3 - Intermediate,Deduction,Mr. X is secretly moving about London. Other players are the police trying to pick up his trail and arrest him before he can make it to the dropoff locations in all 4 quadrants.
+Wingspan,https://boardgamegeek.com/boardgame/266192/wingspan,1,5,55,Competitive,3 - Intermediate,Engine/Tableau Building,Players collect and play birds over several rounds. Birds already played give you special actions chains in the future. Most points at the end of 4 rounds wins.
+Wonderland's War,https://boardgamegeek.com/boardgame/354641/wonderlands-war,2,5,85,Competitive,4 - Advanced,Area Control,Battle for control of Wonderland in this fantasy themed area control game.
+Wyrmspan,https://boardgamegeek.com/boardgame/410201/wyrmspan,1,5,90,Competitive,3 - Intermediate,Engine/Tableau Building,Dragon-themed engine builder similar to Wingspan.
+Zombicide,https://boardgamegeek.com/boardgame/113924/zombicide,1,6,60,Co-op,3 - Intermediate,Adventure,Fight through the streets to defeat hoardes of zombies. Collect better weapons and level up to better actions as you kill more zombies by rolling dice based on your weapons. Keep them at bay until you achieve the mission goal.
+Zombicide: Black Plague,https://boardgamegeek.com/boardgame/176189/zombicide-black-plague,1,6,120,Co-op,3 - Intermediate,Adventure,Fight through the medieval streets to defeat hoardes of zombies. Level up your player and weapons to become more effective until you reach your goal. Updated mechanics from standard Zombicide.`;
+
+        
+        let games = [];
+        let filteredGames = [];
+        let currentView = 'grid';
+        let currentTab = 'browse';
+
+        Papa.parse(csv.trim(), {
+            header: false,
+            skipEmptyLines: true,
+            complete: (r) => {
+                games = r.data.map(row => ({
+                    title: row[0] || '',
+                    link: row[1] || '',
+                    playerMin: parseInt(row[2]) || 0,
+                    playerMax: parseInt(row[3]) || 0,
+                    avgTime: parseInt(row[4]) || 0,
+                    interaction: row[5] || '',
+                    weight: row[6] || '',
+                    gameType: row[7] || '',
+                    description: row[8] || ''
+                })).filter(g => g.title);
+                filteredGames = [...games];
+                initFilters();
+                renderGames();
+                renderStats();
+            }
+        });
+
+        function initFilters() {
+            const interactions = [...new Set(games.map(g => g.interaction).filter(Boolean))].sort();
+            const weights = [...new Set(games.map(g => g.weight).filter(Boolean))].sort();
+            const types = [...new Set(games.map(g => g.gameType).filter(Boolean))].sort();
+            
+            populateSelect('interactionFilter', interactions);
+            populateSelect('weightFilter', weights);
+            populateSelect('typeFilter', types);
+            
+            // Populate checkboxes
+            const interactionCheckboxes = document.getElementById('interactionCheckboxes');
+            interactions.forEach(int => {
+                const label = document.createElement('label');
+                label.className = 'checkbox-label';
+                label.innerHTML = `<input type="checkbox" value="${int}" class="interaction-checkbox"> ${int}`;
+                interactionCheckboxes.appendChild(label);
+            });
+
+            const typeCheckboxes = document.getElementById('typeCheckboxes');
+            types.forEach(type => {
+                const label = document.createElement('label');
+                label.className = 'checkbox-label';
+                label.innerHTML = `<input type="checkbox" value="${type}" class="type-checkbox"> ${type}`;
+                typeCheckboxes.appendChild(label);
+            });
+
+            document.querySelectorAll('.interaction-checkbox, .type-checkbox').forEach(cb => {
+                cb.addEventListener('change', filterGames);
+            });
+            
+            for (let i = 1; i <= 20; i++) {
+                const opt = document.createElement('option');
+                opt.value = i;
+                opt.textContent = i + ' Players';
+                document.getElementById('playerFilter').appendChild(opt);
+            }
+        }
+        
+        function populateSelect(id, opts) {
+            opts.forEach(o => {
+                const opt = document.createElement('option');
+                opt.value = o;
+                opt.textContent = o;
+                document.getElementById(id).appendChild(opt);
+            });
+        }
+        
+        function filterGames() {
+            const search = document.getElementById('searchBox').value.toLowerCase();
+            const pc = parseInt(document.getElementById('playerFilter').value) || 0;
+            const int = document.getElementById('interactionFilter').value;
+            const wt = document.getElementById('weightFilter').value;
+            const tp = document.getElementById('typeFilter').value;
+            const tm = parseInt(document.getElementById('timeFilter').value) || Infinity;
+
+            // Advanced filters
+            const minPlayers = parseInt(document.getElementById('minPlayersFilter').value) || 0;
+            const maxPlayers = parseInt(document.getElementById('maxPlayersFilter').value) || Infinity;
+            const minTime = parseInt(document.getElementById('minTimeFilter').value) || 0;
+            const maxTime = parseInt(document.getElementById('maxTimeFilter').value) || Infinity;
+
+            // Multi-select filters
+            const selectedInteractions = Array.from(document.querySelectorAll('.interaction-checkbox:checked')).map(cb => cb.value);
+            const selectedTypes = Array.from(document.querySelectorAll('.type-checkbox:checked')).map(cb => cb.value);
+            
+            filteredGames = games.filter(g => {
+                const matchesSearch = !search || 
+                    g.title.toLowerCase().includes(search) ||
+                    (g.gameType && g.gameType.toLowerCase().includes(search)) ||
+                    (g.description && g.description.toLowerCase().includes(search));
+                
+                const matchesPlayers = !pc || (g.playerMin <= pc && g.playerMax >= pc);
+                const matchesInteraction = !int || g.interaction === int;
+                const matchesWeight = !wt || g.weight === wt;
+                const matchesType = !tp || g.gameType === tp;
+                const matchesTime = g.avgTime <= tm;
+
+                const matchesMinPlayers = g.playerMax >= minPlayers;
+                const matchesMaxPlayers = g.playerMin <= maxPlayers;
+                const matchesMinTime = g.avgTime >= minTime;
+                const matchesMaxTime = g.avgTime <= maxTime;
+
+                const matchesInteractionMulti = selectedInteractions.length === 0 || selectedInteractions.includes(g.interaction);
+                const matchesTypeMulti = selectedTypes.length === 0 || selectedTypes.includes(g.gameType);
+
+                return matchesSearch && matchesPlayers && matchesInteraction && matchesWeight && 
+                       matchesType && matchesTime && matchesMinPlayers && matchesMaxPlayers &&
+                       matchesMinTime && matchesMaxTime && matchesInteractionMulti && matchesTypeMulti;
+            });
+            
+            sortGames();
+            renderGames();
+        }
+        
+        function sortGames() {
+            const sortValue = document.getElementById('sortSelect').value;
+            const [sortBy, order] = sortValue.split('-');
+            
+            filteredGames.sort((a, b) => {
+                let compareA, compareB;
+                
+                switch(sortBy) {
+                    case 'title':
+                        compareA = a.title.toLowerCase();
+                        compareB = b.title.toLowerCase();
+                        break;
+                    case 'players':
+                        compareA = a.playerMin;
+                        compareB = b.playerMin;
+                        break;
+                    case 'time':
+                        compareA = a.avgTime;
+                        compareB = b.avgTime;
+                        break;
+                    case 'weight':
+                        const weightOrder = {'1 - Simple': 1, '2 - Next Step': 2, '3 - Intermediate': 3, '4 - Advanced': 4, '5 - Challenging': 5};
+                        compareA = weightOrder[a.weight] || 0;
+                        compareB = weightOrder[b.weight] || 0;
+                        break;
+                }
+                
+                if (order === 'asc') {
+                    return compareA > compareB ? 1 : compareA < compareB ? -1 : 0;
+                } else {
+                    return compareA < compareB ? 1 : compareA > compareB ? -1 : 0;
+                }
+            });
+        }
+        
+        function renderGames() {
+            document.getElementById('gameCount').textContent = `Showing ${filteredGames.length} of ${games.length} games`;
+            const grid = document.getElementById('gameGrid');
+            grid.className = currentView === 'list' ? 'game-grid list-view' : 'game-grid';
+            
+            if (!filteredGames.length) {
+                grid.innerHTML = '<div class="no-results">🎲 No games found. Try adjusting your filters!</div>';
+                return;
+            }
+
+            grid.style.opacity = '0';
+            setTimeout(() => {
+                grid.innerHTML = filteredGames.map(g => `
+                    <div class="game-card ${currentView === 'list' ? 'list-view' : ''}" onclick='showGame(\`${g.title.replace(/`/g, '\\`')}\`)'>
+                        <div class="game-card-content">
+                            <div class="game-title">${g.title}</div>
+                            <div class="game-type">${g.gameType || 'Unknown'}</div>
+                            <div class="game-meta">
+                                <span class="meta-badge players">👥 ${g.playerMin}-${g.playerMax}</span>
+                                <span class="meta-badge time">⏱️ ${g.avgTime}m</span>
+                                <span class="meta-badge weight">${g.weight || 'N/A'}</span>
+                            </div>
+                            <div class="game-description">${g.description || 'No description.'}</div>
+                        </div>
+                        ${currentView === 'grid' ? `
+                        <div class="hover-preview">
+                            <div style="font-weight: 700; margin-bottom: 8px;">${g.title}</div>
+                            <div style="font-size: 13px; color: #6c757d; line-height: 1.5;">${g.description || 'No description.'}</div>
+                        </div>
+                        ` : ''}
+                    </div>
+                `).join('');
+                grid.style.opacity = '1';
+            }, 150);
+        }
+
+        function showGame(title) {
+            const g = games.find(x => x.title === title);
+            if (!g) return;
+            
+            document.getElementById('modalTitle').textContent = g.title;
+            const img = g.link ? g.link.match(/\/boardgame\/(\d+)/)?.[1] : '';
+            
+            // Find similar games
+            const similar = games.filter(game => 
+                game.title !== g.title && 
+                (game.gameType === g.gameType || game.interaction === g.interaction || game.weight === g.weight)
+            ).slice(0, 5);
+
+            document.getElementById('modalBody').innerHTML = `
+                ${img ? `<img src="https://cf.geekdo-images.com/camo/${img}" alt="${g.title}" class="game-image" onerror="this.style.display='none'">` : ''}
+                <div class="detail-grid">
+                    <div class="detail-item"><div class="detail-label">Players</div><div class="detail-value">${g.playerMin}-${g.playerMax}</div></div>
+                    <div class="detail-item"><div class="detail-label">Time</div><div class="detail-value">${g.avgTime} min</div></div>
+                    <div class="detail-item"><div class="detail-label">Weight</div><div class="detail-value">${g.weight || 'N/A'}</div></div>
+                    <div class="detail-item"><div class="detail-label">Interaction</div><div class="detail-value">${g.interaction || 'N/A'}</div></div>
+                </div>
+                <div class="detail-section"><div class="detail-title">Game Type</div><p>${g.gameType || 'Unknown'}</p></div>
+                <div class="detail-section"><div class="detail-title">Description</div><p class="description-full">${g.description || 'No description.'}</p></div>
+                ${similar.length > 0 ? `
+                    <div class="similar-games">
+                        <div class="detail-title">Similar Games in Your Collection</div>
+                        ${similar.map(s => `
+                            <div class="similar-game-card" onclick='showGame(\`${s.title.replace(/`/g, '\\`')}\`)'>
+                                <div class="similar-game-title">${s.title}</div>
+                                <div class="similar-game-meta">${s.gameType} • ${s.playerMin}-${s.playerMax} players • ${s.avgTime}m</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                ` : ''}
+                ${g.link ? `<a href="${g.link}" target="_blank" class="link-btn">View on BoardGameGeek →</a>` : ''}
+            `;
+            
+            document.getElementById('gameModal').classList.add('active');
+        }
+
+        function renderStats() {
+            const statsGrid = document.getElementById('statsGrid');
+            const chartContainer = document.getElementById('chartContainer');
+
+            // Calculate stats
+            const totalGames = games.length;
+            const avgTime = Math.round(games.reduce((sum, g) => sum + g.avgTime, 0) / games.length);
+            const avgPlayers = Math.round((games.reduce((sum, g) => sum + g.playerMin, 0) / games.length + 
+                                          games.reduce((sum, g) => sum + g.playerMax, 0) / games.length) / 2 * 10) / 10;
+            
+            // Count by interaction
+            const interactionCounts = {};
+            games.forEach(g => {
+                interactionCounts[g.interaction] = (interactionCounts[g.interaction] || 0) + 1;
+            });
+
+            // Count by game type
+            const typeCounts = {};
+            games.forEach(g => {
+                typeCounts[g.gameType] = (typeCounts[g.gameType] || 0) + 1;
+            });
+
+            const topTypes = Object.entries(typeCounts).sort((a, b) => b[1] - a[1]).slice(0, 10);
+
+            statsGrid.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-number">${totalGames}</div>
+                    <div class="stat-label">Total Games</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${avgTime}</div>
+                    <div class="stat-label">Avg Playtime (min)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${avgPlayers}</div>
+                    <div class="stat-label">Avg Players</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${Object.keys(interactionCounts).length}</div>
+                    <div class="stat-label">Interaction Types</div>
+                </div>
+            `;
+
+            chartContainer.innerHTML = `
+                <h3 style="margin-bottom: 15px;">Top 10 Game Types in Your Collection</h3>
+                ${topTypes.map(([type, count]) => `
+                    <div class="chart-bar">
+                        <div class="chart-bar-fill" style="width: ${(count / totalGames) * 100}%">
+                            ${type}: ${count}
+                        </div>
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        function findGameNightSuggestions() {
+            const players = parseInt(document.getElementById('helperPlayers').value);
+            const time = parseInt(document.getElementById('helperTime').value);
+            const interaction = document.getElementById('helperInteraction').value;
+
+            if (!players) {
+                document.getElementById('helperResults').innerHTML = '<p>Please enter number of players!</p>';
+                return;
+            }
+
+            const suggestions = games.filter(g => {
+                const matchesPlayers = g.playerMin <= players && g.playerMax >= players;
+                const matchesTime = !time || g.avgTime <= time;
+                const matchesInteraction = !interaction || g.interaction === interaction;
+                return matchesPlayers && matchesTime && matchesInteraction;
+            }).slice(0, 5);
+
+            if (suggestions.length === 0) {
+                document.getElementById('helperResults').innerHTML = '<p>No games found matching your criteria. Try adjusting your preferences!</p>';
+                return;
+            }
+
+            document.getElementById('helperResults').innerHTML = `
+                <h3 style="margin-bottom: 10px;">Perfect Games for Your Game Night:</h3>
+                ${suggestions.map(g => `
+                    <div class="helper-game" onclick='showGame(\`${g.title.replace(/`/g, '\\`')}\`)'>
+                        <div style="font-weight: 700; margin-bottom: 5px;">${g.title}</div>
+                        <div style="font-size: 14px;">${g.gameType} • ${g.playerMin}-${g.playerMax} players • ${g.avgTime}m • ${g.weight}</div>
+                    </div>
+                `).join('')}
+            `;
+        }
+        
+        function closeModal() { document.getElementById('gameModal').classList.remove('active'); }
+        
+        function clearFilters() {
+            document.getElementById('searchBox').value = '';
+            document.getElementById('playerFilter').value = '';
+            document.getElementById('interactionFilter').value = '';
+            document.getElementById('weightFilter').value = '';
+            document.getElementById('typeFilter').value = '';
+            document.getElementById('timeFilter').value = '';
+            document.getElementById('sortSelect').value = 'title-asc';
+            document.getElementById('minPlayersFilter').value = '';
+            document.getElementById('maxPlayersFilter').value = '';
+            document.getElementById('minTimeFilter').value = '';
+            document.getElementById('maxTimeFilter').value = '';
+            document.querySelectorAll('.interaction-checkbox, .type-checkbox').forEach(cb => cb.checked = false);
+            filterGames();
+        }
+
+        function setView(view) {
+            currentView = view;
+            document.querySelectorAll('.view-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderGames();
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            document.getElementById('browseTab').style.display = tab === 'browse' ? 'block' : 'none';
+            document.getElementById('statsTab').style.display = tab === 'stats' ? 'block' : 'none';
+        }
+
+        function toggleAdvancedFilters() {
+            const advanced = document.getElementById('advancedFilters');
+            advanced.style.display = advanced.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            const btn = document.querySelector('.theme-toggle');
+            btn.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+        }
+        
+        document.getElementById('searchBox').addEventListener('input', filterGames);
+        document.getElementById('playerFilter').addEventListener('change', filterGames);
+        document.getElementById('interactionFilter').addEventListener('change', filterGames);
+        document.getElementById('weightFilter').addEventListener('change', filterGames);
+        document.getElementById('typeFilter').addEventListener('change', filterGames);
+        document.getElementById('timeFilter').addEventListener('change', filterGames);
+        document.getElementById('sortSelect').addEventListener('change', filterGames);
+        document.getElementById('minPlayersFilter').addEventListener('input', filterGames);
+        document.getElementById('maxPlayersFilter').addEventListener('input', filterGames);
+        document.getElementById('minTimeFilter').addEventListener('input', filterGames);
+        document.getElementById('maxTimeFilter').addEventListener('input', filterGames);
+        document.getElementById('gameModal').addEventListener('click', e => { if (e.target.id === 'gameModal') closeModal(); });
+    </script>
+</body>
+</html>
